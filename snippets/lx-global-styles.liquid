@@ -1,0 +1,129 @@
+{%- doc -%}
+  Variables CSS globales du thème LX (« design tokens »).
+  Rendu une seule fois dans layout/theme.liquid, avant lx-base.css.
+
+  Tout le design custom (sections lx-*) lit ces variables : changer la couleur
+  d'accent, les arrondis ou la densité dans « Paramètres du thème » se répercute
+  partout sans toucher au CSS.
+{%- enddoc -%}
+{%- liquid
+  # ---------------------------------------------------------------------------
+  # Couleur d'accent + couleur du texte posé dessus (contraste AA garanti).
+  # On teste le blanc ; s'il n'atteint pas 4.5:1 on passe sur un quasi-noir.
+  # ---------------------------------------------------------------------------
+  assign accent = settings.lx_accent | default: '#1F5C4A'
+  assign white_ratio = accent | color_contrast: '#ffffff'
+  if white_ratio >= 4.5
+    assign on_accent = '#ffffff'
+  else
+    assign on_accent = '#111111'
+  endif
+
+  # Survol : on assombrit une couleur claire, on éclaircit une couleur très sombre.
+  assign accent_brightness = accent | color_brightness
+  if accent_brightness < 40
+    assign accent_hover = accent | color_lighten: 10
+  else
+    assign accent_hover = accent | color_darken: 8
+  endif
+
+  # Accent utilisé comme couleur de TEXTE sur fond clair (liens, prix promo…) :
+  # on l'assombrit par paliers jusqu'à atteindre 4.5:1 sur blanc.
+  assign accent_text = accent
+  assign ratio = accent_text | color_contrast: '#ffffff'
+  if ratio < 4.5
+    assign accent_text = accent | color_darken: 15
+    assign ratio = accent_text | color_contrast: '#ffffff'
+  endif
+  if ratio < 4.5
+    assign accent_text = accent | color_darken: 30
+  endif
+
+  assign accent_soft = accent | color_modify: 'alpha', 0.1
+
+  # ---------------------------------------------------------------------------
+  # Densité des espacements : un multiplicateur appliqué à toute l'échelle.
+  # ---------------------------------------------------------------------------
+  case settings.lx_density
+    when 'compact'
+      assign density = 0.8
+    when 'airy'
+      assign density = 1.25
+    else
+      assign density = 1
+  endcase
+
+  case settings.lx_button_shape
+    when 'square'
+      assign btn_radius = '0px'
+    when 'rounded'
+      assign btn_radius = settings.lx_radius | at_least: 4 | append: 'px'
+    else
+      assign btn_radius = '999px'
+  endcase
+
+  assign tracking = settings.lx_heading_tracking | divided_by: 100.0
+  assign heading_lh = settings.lx_heading_line_height | divided_by: 100.0
+-%}
+
+{% style %}
+  :root {
+    /* Accent */
+    --lx-accent: {{ accent }};
+    --lx-accent-rgb: {{ accent.red }}, {{ accent.green }}, {{ accent.blue }};
+    --lx-accent-hover: {{ accent_hover }};
+    --lx-accent-soft: {{ accent_soft }};
+    --lx-accent-text: {{ accent_text }};
+    --lx-on-accent: {{ on_accent }};
+    --lx-on-accent-rgb: {{ on_accent | color_extract: 'red' }}, {{ on_accent | color_extract: 'green' }}, {{ on_accent | color_extract: 'blue' }};
+
+    /* Couleurs fonctionnelles (contraste AA sur fond blanc) */
+    --lx-success: #1d6b3a;
+    --lx-danger: #b3261e;
+    --lx-star: #c98a00;
+
+    /* Formes */
+    --lx-radius: {{ settings.lx_radius }}px;
+    --lx-radius-sm: {{ settings.lx_radius | divided_by: 2 }}px;
+    --lx-radius-lg: {{ settings.lx_radius | times: 1.5 | round }}px;
+    --lx-radius-btn: {{ btn_radius }};
+
+    /* Échelle d'espacements (base 8px × densité) */
+    --lx-density: {{ density }};
+    --lx-space-2xs: calc(0.4rem * var(--lx-density));
+    --lx-space-xs: calc(0.8rem * var(--lx-density));
+    --lx-space-sm: calc(1.2rem * var(--lx-density));
+    --lx-space-md: calc(1.6rem * var(--lx-density));
+    --lx-space-lg: calc(2.4rem * var(--lx-density));
+    --lx-space-xl: calc(3.2rem * var(--lx-density));
+    --lx-space-2xl: calc(4.8rem * var(--lx-density));
+    --lx-space-3xl: calc(6.4rem * var(--lx-density));
+
+    /* Typographie */
+    --lx-heading-tracking: {{ tracking }}em;
+    --lx-heading-line-height: {{ heading_lh }};
+
+    /* Mouvement */
+    --lx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --lx-duration: {% if settings.lx_motion %}220ms{% else %}0ms{% endif %};
+    --lx-duration-slow: {% if settings.lx_motion %}480ms{% else %}0ms{% endif %};
+
+    /* Ombres discrètes */
+    --lx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.04);
+    --lx-shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+
+    /* Focus : contour accent bien visible (WCAG 2.4.7 / 1.4.11) */
+    --focused-base-outline: 0.2rem solid var(--lx-accent-text);
+    --focused-base-outline-offset: 0.3rem;
+    --focused-base-box-shadow: 0 0 0 0.5rem rgb(var(--color-background));
+  }
+
+  {%- if settings.lx_accent_buttons %}
+  /* Les boutons principaux de Dawn (ajout au panier, paiement…) prennent l'accent. */
+  .button:not(.button--secondary):not(.button--tertiary),
+  .shopify-payment-button__button--unbranded {
+    --color-button: var(--lx-accent-rgb);
+    --color-button-text: var(--lx-on-accent-rgb);
+  }
+  {%- endif %}
+{% endstyle %}

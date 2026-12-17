@@ -1,0 +1,50 @@
+{%- doc -%}
+  Étoiles de notation. Lit par défaut les metafields standards Shopify
+  reviews.rating et reviews.rating_count, que Judge.me (et la plupart des apps d'avis)
+  synchronisent automatiquement. Aucun script tiers n'est chargé : rendu 100 % serveur.
+
+  @param {product} [product] - Produit dont on lit les metafields d'avis.
+  @param {number} [rating] - Note manuelle (prioritaire sur le produit).
+  @param {number} [max] - Note maximale. Défaut : 5 (ou l'échelle du metafield).
+  @param {number} [count] - Nombre d'avis (manuel).
+  @param {boolean} [show_count] - Afficher le nombre d'avis. Défaut : true.
+  @param {boolean} [show_value] - Afficher la note chiffrée. Défaut : false.
+  @param {string} [class] - Classes additionnelles.
+
+  @example
+  {% render 'lx-rating-stars', product: product, show_value: true %}
+{%- enddoc -%}
+{%- liquid
+  if rating == null and product
+    assign rating_mf = product.metafields.reviews.rating.value
+    assign rating = rating_mf.rating
+    assign max = rating_mf.scale_max
+    assign count = product.metafields.reviews.rating_count.value
+  endif
+
+  assign max = max | default: 5
+  assign rating = rating | default: 0 | times: 1.0
+-%}
+
+{%- if rating > 0 -%}
+  {%- liquid
+    assign percent = rating | divided_by: max | times: 100 | round: 1
+    assign rating_display = rating | round: 1 | append: '' | replace: '.', ','
+    if count
+      assign label = 'lx.rating.label_with_count' | t: rating: rating_display, max: max, count: count
+    else
+      assign label = 'lx.rating.label' | t: rating: rating_display, max: max
+    endif
+  -%}
+  <span class="lx-stars{% if class %} {{ class }}{% endif %}" role="img" aria-label="{{ label | escape }}">
+    <span class="lx-stars__track" style="--lx-rating-percent: {{ percent }}%;">
+      <span class="lx-stars__fill"></span>
+    </span>
+    {%- if show_value or show_count != false and count -%}
+      <span class="lx-stars__text" aria-hidden="true">
+        {%- if show_value %}<strong>{{ rating_display }}</strong>{% endif -%}
+        {%- if show_count != false and count %} ({{ count }}){% endif -%}
+      </span>
+    {%- endif -%}
+  </span>
+{%- endif -%}

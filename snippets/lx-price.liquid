@@ -1,0 +1,97 @@
+{%- doc -%}
+  Prix d'un produit ou d'une variante : prix actuel, prix barré (compare_at_price),
+  badge de réduction en %, montant économisé et prix unitaire (obligatoire en France
+  pour certains produits vendus au poids/volume).
+
+  Rappel légal (directive Omnibus, art. L112-1-1 C. conso.) : le prix barré doit être
+  le prix le plus bas pratiqué au cours des 30 derniers jours.
+
+  @param {product} product - Le produit.
+  @param {variant} [variant] - Variante précise. Défaut : variante sélectionnée ou première disponible.
+  @param {string} [size] - 'lg' pour la fiche produit. Défaut : taille normale.
+  @param {boolean} [show_badge] - Afficher le badge -XX %. Défaut : true.
+  @param {boolean} [show_savings] - Afficher « Économisez X € ». Défaut : false.
+  @param {boolean} [show_from] - Préfixer « Dès » si les prix varient. Défaut : false.
+  @param {string} [id] - Identifiant HTML (utilisé pour la mise à jour en JS sur la fiche produit).
+
+  @example
+  {% render 'lx-price', product: product, variant: product.selected_or_first_available_variant, size: 'lg', show_savings: true %}
+{%- enddoc -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  assign price = target.price | default: 0
+  assign compare = target.compare_at_price | default: 0
+  assign on_sale = false
+  if compare > price
+    assign on_sale = true
+  endif
+
+  if settings.currency_code_enabled
+    assign money_price = price | money_with_currency
+    assign money_compare = compare | money_with_currency
+  else
+    assign money_price = price | money
+    assign money_compare = compare | money
+  endif
+
+  # Pourcentage de réduction arrondi à l'entier (ex. -25 %)
+  if on_sale
+    assign discount = compare | minus: price | times: 100.0 | divided_by: compare | round
+    assign saved = compare | minus: price | money
+  endif
+
+  # « Dès » uniquement si on affiche le prix le plus bas d'un produit à prix variables
+  assign prefix_from = false
+  if show_from and product.price_varies and variant == null and price == product.price_min
+    assign prefix_from = true
+  endif
+-%}
+
+<div
+  class="lx-price{% if size == 'lg' %} lx-price--lg{% endif %}{% if on_sale %} lx-price--on-sale{% endif %}{% unless target.available %} lx-price--sold-out{% endunless %}"
+  {% if id %}
+    id="{{ id }}"
+  {% endif %}
+>
+  {%- if on_sale -%}
+    <span class="lx-sr-only">{{ 'lx.price.sale' | t }}</span>
+  {%- else -%}
+    <span class="lx-sr-only">{{ 'lx.price.regular' | t }}</span>
+  {%- endif -%}
+
+  <span class="lx-price__current">
+    {%- if prefix_from -%}
+      {{- 'lx.price.from_html' | t: price: money_price -}}
+    {%- else -%}
+      {{- money_price -}}
+    {%- endif -%}
+  </span>
+
+  {%- if on_sale -%}
+    <span class="lx-sr-only">{{ 'lx.price.regular' | t }}</span>
+    <s class="lx-price__compare">{{ money_compare }}</s>
+
+    {%- unless show_badge == false -%}
+      <span class="lx-badge lx-badge--sale">
+        <span aria-hidden="true">{{ 'lx.price.discount' | t: percent: discount }}</span>
+        <span class="lx-sr-only">{{ 'lx.price.discount_a11y' | t: percent: discount }}</span>
+      </span>
+    {%- endunless -%}
+
+    {%- if show_savings -%}
+      <span class="lx-price__savings">{{ 'lx.price.savings' | t: amount: saved }}</span>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- if target.unit_price_measurement -%}
+    <span class="lx-price__unit">
+      <span class="lx-sr-only">{{ 'lx.price.unit' | t }}</span>
+      {{ target.unit_price | money -}}
+      /
+      {%- if target.unit_price_measurement.reference_value != 1 -%}
+        {{- target.unit_price_measurement.reference_value -}}
+      {%- endif -%}
+      {{- target.unit_price_measurement.reference_unit -}}
+    </span>
+  {%- endif -%}
+</div>

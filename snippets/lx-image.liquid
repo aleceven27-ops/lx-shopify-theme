@@ -1,0 +1,58 @@
+{%- doc -%}
+  Image responsive centralisée : srcset généré par Shopify (image_url + image_tag),
+  width/height automatiques (pas de décalage de mise en page), lazy loading par défaut.
+
+  Toutes les images des sections lx-* passent par ce snippet pour garantir un
+  comportement uniforme et de bons scores PageSpeed.
+
+  @param {image} image - L'image Shopify (peut être vide : un placeholder est alors affiché).
+  @param {string} [sizes] - Attribut sizes. Défaut : 100vw. Toujours le préciser pour les grilles.
+  @param {string} [widths] - Largeurs du srcset. Défaut : 360 → 2048.
+  @param {string} [class] - Classes CSS de la balise img.
+  @param {boolean} [eager] - true pour l'image principale au-dessus de la ligne de flottaison (LCP) :
+    chargement immédiat + fetchpriority="high". Défaut : false (lazy).
+  @param {string} [alt] - Texte alternatif. Défaut : alt de l'image dans l'admin.
+  @param {boolean} [decorative] - true pour une image purement décorative (alt vide).
+  @param {string} [placeholder] - Nom du placeholder Shopify si l'image est vide. Défaut : 'image'.
+  @param {number} [max_width] - Largeur maximale téléchargée. Défaut : 2048.
+
+  @example
+  {% render 'lx-image', image: section.settings.image, sizes: '(min-width: 990px) 50vw, 100vw', eager: true %}
+{%- enddoc -%}
+{%- liquid
+  assign widths = widths | default: '360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048'
+  assign sizes = sizes | default: '100vw'
+  assign max_width = max_width | default: 2048
+
+  if eager
+    assign loading = 'eager'
+    assign fetchpriority = 'high'
+  else
+    assign loading = 'lazy'
+    assign fetchpriority = 'auto'
+  endif
+
+  if decorative
+    assign alt_text = ''
+  else
+    assign alt_text = alt | default: image.alt
+  endif
+-%}
+
+{%- if image != blank -%}
+  {{-
+    image
+    | image_url: width: max_width
+    | image_tag:
+      widths: widths,
+      sizes: sizes,
+      loading: loading,
+      fetchpriority: fetchpriority,
+      decoding: 'async',
+      class: class,
+      alt: alt_text
+  -}}
+{%- else -%}
+  {%- assign placeholder_name = placeholder | default: 'image' -%}
+  {{- placeholder_name | placeholder_svg_tag: 'lx-placeholder' -}}
+{%- endif -%}

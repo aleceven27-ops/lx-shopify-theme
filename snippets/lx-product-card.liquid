@@ -1,0 +1,137 @@
+{%- doc -%}
+  Carte produit premium, partagée par : best-sellers, produits complémentaires,
+  upsell du panier.
+
+  - Toute la carte est cliquable (lien sur le titre étendu en CSS), un seul arrêt
+    de tabulation par carte, ce qui est plus confortable au clavier.
+  - Deuxième image au survol (souris uniquement).
+  - Badges : % de réduction, metafield custom.badge, épuisé.
+  - Ajout rapide : si le produit n'a qu'une variante, ajout direct via le composant
+    <product-form> de Dawn (ouvre le tiroir panier) ; sinon bouton vers la fiche.
+
+  Nécessite : lx-product-card.css et, si show_quick_add, product-form.js.
+
+  @param {product} product - Le produit.
+  @param {string} [sizes] - Attribut sizes des images. Défaut : 4 colonnes desktop / 2 mobile.
+  @param {string} [ratio] - 'square' | 'portrait' | 'landscape'. Défaut : 'portrait'.
+  @param {boolean} [show_secondary_image] - Défaut : true.
+  @param {boolean} [show_rating] - Défaut : true.
+  @param {boolean} [show_quick_add] - Défaut : false.
+  @param {boolean} [show_vendor] - Défaut : false.
+  @param {boolean} [eager] - Charger l'image immédiatement (cartes au-dessus de la ligne de flottaison).
+  @param {string} [heading_tag] - Balise du titre. Défaut : h3.
+  @param {string} [section_id] - Id de la section (unicité des ids HTML).
+
+  @example
+  {% render 'lx-product-card', product: product, section_id: section.id, show_quick_add: true %}
+{%- enddoc -%}
+{%- liquid
+  assign ratio = ratio | default: 'portrait'
+  assign sizes = sizes | default: '(min-width: 990px) calc((100vw - 13rem) / 4), (min-width: 750px) calc((100vw - 10rem) / 3), 50vw'
+  assign heading_tag = heading_tag | default: 'h3'
+  assign card_id = 'LxCard-' | append: section_id | append: '-' | append: product.id
+  assign variant = product.selected_or_first_available_variant
+
+  assign secondary = null
+  if show_secondary_image != false and product.media.size > 1
+    assign secondary = product.media[1].preview_image
+  endif
+
+  # Réduction calculée sur la variante affichée (cohérent avec le prix montré)
+  assign discount = 0
+  if variant.compare_at_price > variant.price
+    assign discount = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+
+  assign custom_badge = product.metafields.custom.badge.value
+  assign image_alt = product.featured_media.alt | default: product.title
+-%}
+
+<article class="lx-card{% if secondary %} lx-card--has-secondary{% endif %}" aria-labelledby="{{ card_id }}-title">
+  <div class="lx-card__media lx-media lx-media--{{ ratio }}">
+    {%- if product.featured_media -%}
+      {%- render 'lx-image',
+        image: product.featured_media.preview_image,
+        sizes: sizes,
+        max_width: 1200,
+        widths: '240, 360, 480, 600, 800, 1000, 1200',
+        class: 'lx-card__img lx-card__img--primary',
+        eager: eager,
+        alt: image_alt
+      -%}
+      {%- if secondary -%}
+        {%- render 'lx-image',
+          image: secondary,
+          sizes: sizes,
+          max_width: 1200,
+          widths: '240, 360, 480, 600, 800, 1000, 1200',
+          class: 'lx-card__img lx-card__img--secondary',
+          decorative: true
+        -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- render 'lx-image', image: blank, placeholder: 'product-apparel-1' -%}
+    {%- endif -%}
+
+    <div class="lx-card__badges">
+      {%- if product.available == false -%}
+        <span class="lx-badge lx-badge--soldout">{{ 'lx.price.sold_out' | t }}</span>
+      {%- elsif discount > 0 -%}
+        <span class="lx-badge lx-badge--sale">
+          <span aria-hidden="true">{{ 'lx.price.discount' | t: percent: discount }}</span>
+          <span class="lx-sr-only">{{ 'lx.price.discount_a11y' | t: percent: discount }}</span>
+        </span>
+      {%- endif -%}
+      {%- if custom_badge != blank -%}
+        <span class="lx-badge lx-badge--neutral">{{ custom_badge | escape }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="lx-card__body">
+    {%- if show_vendor -%}
+      <p class="lx-card__vendor">{{ product.vendor | escape }}</p>
+    {%- endif -%}
+
+    <{{ heading_tag }} class="lx-card__title" id="{{ card_id }}-title">
+      <a href="{{ product.url }}" class="lx-card__link">{{ product.title | escape }}</a>
+    </{{ heading_tag }}>
+
+    {%- if show_rating != false -%}
+      {%- render 'lx-rating-stars', product: product, class: 'lx-card__rating' -%}
+    {%- endif -%}
+
+    {%- render 'lx-price', product: product, show_badge: false, show_from: true -%}
+
+    {%- if show_quick_add -%}
+      <div class="lx-card__actions">
+        {%- if product.available and product.has_only_default_variant -%}
+          <product-form class="lx-card__quick" data-section-id="{{ section_id }}" data-hide-errors="true">
+            {%- assign form_id = 'LxQuickAdd-' | append: section_id | append: '-' | append: product.id -%}
+            {%- form 'product', product, id: form_id, class: 'lx-card__form', novalidate: 'novalidate' -%}
+              <input type="hidden" name="id" value="{{ variant.id }}" disabled>
+              <button
+                type="submit"
+                name="add"
+                class="lx-btn lx-btn--sm lx-btn--full"
+                aria-describedby="{{ card_id }}-title"
+              >
+                <span>{{ 'lx.card.quick_add' | t }}</span>
+                {%- render 'loading-spinner' -%}
+              </button>
+            {%- endform -%}
+          </product-form>
+        {%- elsif product.available -%}
+          <a
+            href="{{ product.url }}"
+            class="lx-btn lx-btn--sm lx-btn--secondary lx-btn--full lx-card__choose"
+            aria-describedby="{{ card_id }}-title"
+            tabindex="-1"
+          >
+            {{- 'lx.card.choose_options' | t -}}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>

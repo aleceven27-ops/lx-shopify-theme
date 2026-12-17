@@ -1,0 +1,501 @@
+/* ==========================================================================
+   LX — Fondations communes à toutes les sections custom (préfixe lx-).
+   Chargé dans layout/theme.liquid juste après base.css de Dawn.
+   Les variables (--lx-*) sont définies dans snippets/lx-global-styles.liquid.
+   Chaque section charge en plus son propre fichier CSS (lx-<section>.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Conteneurs et rythme vertical
+   -------------------------------------------------------------------------- */
+.lx-container {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+@media screen and (min-width: 990px) {
+  .lx-container {
+    padding-inline: 5rem;
+  }
+}
+
+.lx-container--narrow {
+  max-width: 82rem;
+}
+
+/* Espacement vertical des sections : défini par section via padding_top/bottom
+   (style injecté dans chaque section, comme dans Dawn). */
+.lx-section {
+  position: relative;
+}
+
+/* En-tête de section standard : sur-titre + titre + intro */
+.lx-section-header {
+  display: grid;
+  gap: var(--lx-space-xs);
+  margin-bottom: var(--lx-space-xl);
+  max-width: 68rem;
+}
+
+.lx-section-header--center {
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+.lx-section-header--row {
+  max-width: none;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+
+/* --------------------------------------------------------------------------
+   2. Typographie
+   -------------------------------------------------------------------------- */
+.lx-h0,
+.lx-h1,
+.lx-h2,
+.lx-h3,
+.lx-h4 {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  letter-spacing: var(--lx-heading-tracking);
+  line-height: var(--lx-heading-line-height);
+  color: rgb(var(--color-foreground));
+  text-wrap: balance;
+}
+
+/* Tailles fluides : lisibles sur mobile, généreuses sur desktop */
+.lx-h0 { font-size: calc(var(--font-heading-scale) * clamp(3.6rem, 2.4rem + 4vw, 7.2rem)); }
+.lx-h1 { font-size: calc(var(--font-heading-scale) * clamp(3rem, 2.2rem + 2.6vw, 5.2rem)); }
+.lx-h2 { font-size: calc(var(--font-heading-scale) * clamp(2.6rem, 2rem + 1.8vw, 4rem)); }
+.lx-h3 { font-size: calc(var(--font-heading-scale) * clamp(2rem, 1.7rem + 0.9vw, 2.6rem)); }
+.lx-h4 { font-size: calc(var(--font-heading-scale) * 1.8rem); }
+
+.lx-eyebrow {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lx-accent-text);
+}
+
+/* Sur fond sombre / coloré, le sur-titre reprend la couleur du texte */
+.lx-on-media .lx-eyebrow,
+.lx-eyebrow--inherit {
+  color: inherit;
+}
+
+.lx-lead {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.5rem + 0.3vw, 1.8rem);
+  line-height: 1.6;
+  color: rgba(var(--color-foreground), 0.78);
+  text-wrap: pretty;
+}
+
+.lx-rte > *:first-child { margin-top: 0; }
+.lx-rte > *:last-child { margin-bottom: 0; }
+
+.lx-rte a {
+  color: var(--lx-accent-text);
+  text-underline-offset: 0.25em;
+}
+
+.lx-muted {
+  color: rgba(var(--color-foreground), 0.72);
+}
+
+/* --------------------------------------------------------------------------
+   3. Boutons
+   -------------------------------------------------------------------------- */
+.lx-btn {
+  --lx-btn-bg: var(--lx-accent);
+  --lx-btn-fg: var(--lx-on-accent);
+  --lx-btn-border: var(--lx-accent);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 4.8rem; /* cible tactile ≥ 44px */
+  padding: 0 2.8rem;
+  border: 1.5px solid var(--lx-btn-border);
+  border-radius: var(--lx-radius-btn);
+  background: var(--lx-btn-bg);
+  color: var(--lx-btn-fg);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--lx-duration) var(--lx-ease),
+    color var(--lx-duration) var(--lx-ease),
+    border-color var(--lx-duration) var(--lx-ease),
+    transform var(--lx-duration) var(--lx-ease),
+    box-shadow var(--lx-duration) var(--lx-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lx-btn:hover {
+  --lx-btn-bg: var(--lx-accent-hover);
+  --lx-btn-border: var(--lx-accent-hover);
+  box-shadow: var(--lx-shadow-md);
+  transform: translateY(-1px);
+}
+
+.lx-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.lx-btn--secondary {
+  --lx-btn-bg: transparent;
+  --lx-btn-fg: rgb(var(--color-foreground));
+  --lx-btn-border: rgba(var(--color-foreground), 0.85);
+}
+
+.lx-btn--secondary:hover {
+  --lx-btn-bg: rgb(var(--color-foreground));
+  --lx-btn-fg: rgb(var(--color-background));
+  --lx-btn-border: rgb(var(--color-foreground));
+}
+
+/* Bouton clair posé sur une image/vidéo */
+.lx-btn--light {
+  --lx-btn-bg: #fff;
+  --lx-btn-fg: #111;
+  --lx-btn-border: #fff;
+}
+
+.lx-btn--light:hover {
+  --lx-btn-bg: #f1f1f1;
+  --lx-btn-border: #f1f1f1;
+}
+
+.lx-btn--outline-light {
+  --lx-btn-bg: transparent;
+  --lx-btn-fg: #fff;
+  --lx-btn-border: rgba(255, 255, 255, 0.9);
+}
+
+.lx-btn--outline-light:hover {
+  --lx-btn-bg: #fff;
+  --lx-btn-fg: #111;
+  --lx-btn-border: #fff;
+}
+
+.lx-btn--full {
+  width: 100%;
+}
+
+.lx-btn--sm {
+  min-height: 4rem;
+  padding: 0 1.8rem;
+  font-size: 1.4rem;
+}
+
+.lx-btn[disabled],
+.lx-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* État « chargement » partagé avec product-form.js de Dawn */
+.lx-btn.loading {
+  color: transparent;
+  pointer-events: none;
+  position: relative;
+}
+
+.lx-btn .loading__spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 2rem;
+  height: 2rem;
+  color: var(--lx-btn-fg);
+}
+
+.lx-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: rgb(var(--color-foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-underline-offset var(--lx-duration) var(--lx-ease);
+}
+
+.lx-link:hover {
+  text-underline-offset: 0.45em;
+}
+
+.lx-link .lx-icon {
+  transition: transform var(--lx-duration) var(--lx-ease);
+}
+
+.lx-link:hover .lx-icon {
+  transform: translateX(3px);
+}
+
+/* --------------------------------------------------------------------------
+   4. Icônes, badges, étoiles
+   -------------------------------------------------------------------------- */
+.lx-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  vertical-align: middle;
+}
+
+.lx-icon--sm { width: 1.8rem; height: 1.8rem; }
+.lx-icon--lg { width: 3.2rem; height: 3.2rem; }
+
+.lx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.lx-badge--sale {
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+}
+
+.lx-badge--neutral {
+  background: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+}
+
+.lx-badge--soft {
+  background: var(--lx-accent-soft);
+  color: var(--lx-accent-text);
+}
+
+.lx-badge--soldout {
+  background: rgba(var(--color-foreground), 0.08);
+  color: rgb(var(--color-foreground));
+}
+
+.lx-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+/* Les 5 étoiles sont un seul masque SVG ; la largeur du remplissage = la note */
+.lx-stars__track {
+  --lx-star-size: 1.5rem;
+  position: relative;
+  display: inline-block;
+  width: calc(var(--lx-star-size) * 5);
+  height: var(--lx-star-size);
+  background: rgba(var(--color-foreground), 0.18);
+  -webkit-mask: var(--lx-stars-mask) repeat-x left center / var(--lx-star-size) var(--lx-star-size);
+  mask: var(--lx-stars-mask) repeat-x left center / var(--lx-star-size) var(--lx-star-size);
+}
+
+.lx-stars__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--lx-rating-percent, 0%);
+  background: var(--lx-star);
+}
+
+:root {
+  --lx-stars-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.94 6.1 6.7.78-4.96 4.57 1.32 6.62L12 17.3l-6 3.27 1.32-6.62L2.36 9.38l6.7-.78z'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   5. Prix
+   -------------------------------------------------------------------------- */
+.lx-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lx-price__current {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-price--on-sale .lx-price__current {
+  color: var(--lx-accent-text);
+}
+
+.lx-price__compare {
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.68);
+  text-decoration-thickness: 1px;
+}
+
+.lx-price__savings {
+  flex-basis: 100%;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--lx-success);
+}
+
+.lx-price--lg .lx-price__current { font-size: clamp(2.2rem, 2rem + 0.6vw, 2.8rem); }
+.lx-price--lg .lx-price__compare { font-size: 1.7rem; }
+
+.lx-price__unit {
+  flex-basis: 100%;
+  font-size: 1.2rem;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   6. Médias
+   -------------------------------------------------------------------------- */
+.lx-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--lx-radius);
+  background: rgba(var(--color-foreground), 0.04);
+}
+
+.lx-media > img,
+.lx-media > video,
+.lx-media > picture > img,
+.lx-media > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lx-media--square { aspect-ratio: 1; }
+.lx-media--portrait { aspect-ratio: 4 / 5; }
+.lx-media--landscape { aspect-ratio: 4 / 3; }
+.lx-media--wide { aspect-ratio: 16 / 9; }
+
+.lx-media--contain > img {
+  object-fit: contain;
+}
+
+/* --------------------------------------------------------------------------
+   7. Défilement horizontal (carrousels sans JS, scroll-snap)
+   -------------------------------------------------------------------------- */
+.lx-scroller {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--lx-scroller-item, 78%);
+  gap: var(--lx-space-sm);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2rem;
+  padding-inline: 2rem;
+  margin-inline: -2rem;
+  padding-bottom: 0.4rem;
+  scrollbar-width: none;
+}
+
+.lx-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.lx-scroller > * {
+  scroll-snap-align: start;
+}
+
+/* --------------------------------------------------------------------------
+   8. Apparition au scroll — 100 % CSS (scroll-driven animations),
+      sans JS ni décalage de mise en page. Les navigateurs qui ne
+      supportent pas animation-timeline affichent simplement le contenu.
+   -------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lx-motion .lx-reveal {
+      animation: lx-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes lx-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. Accessibilité
+   -------------------------------------------------------------------------- */
+.lx-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Contour de focus cohérent pour tous les composants lx */
+.lx-section :focus-visible,
+.lx-btn:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.3rem;
+  box-shadow: 0 0 0 0.5rem rgb(var(--color-background));
+}
+
+/* Respect absolu de la préférence « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  .lx-section *,
+  .lx-section *::before,
+  .lx-section *::after,
+  .lx-btn {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Placeholder Shopify affiché quand aucune image n'est choisie dans l'éditeur */
+.lx-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: rgba(var(--color-foreground), 0.35);
+  background: rgba(var(--color-foreground), 0.04);
+}

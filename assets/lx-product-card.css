@@ -1,0 +1,127 @@
+/* ==========================================================================
+   LX — Carte produit (snippets/lx-product-card.liquid)
+   ========================================================================== */
+
+.lx-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-sm);
+  height: 100%;
+}
+
+/* --- Média --------------------------------------------------------------- */
+.lx-card__media {
+  isolation: isolate;
+}
+
+.lx-card__img {
+  transition:
+    opacity var(--lx-duration-slow) var(--lx-ease),
+    transform var(--lx-duration-slow) var(--lx-ease);
+}
+
+.lx-card__img--secondary {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Effets de survol réservés aux appareils avec souris */
+@media (hover: hover) {
+  .lx-card:hover .lx-card__img--primary {
+    transform: scale(1.03);
+  }
+
+  .lx-card--has-secondary:hover .lx-card__img--secondary {
+    opacity: 1;
+  }
+
+  .lx-card--has-secondary:hover .lx-card__img--primary {
+    opacity: 0;
+  }
+}
+
+.lx-card__badges {
+  position: absolute;
+  top: var(--lx-space-xs);
+  left: var(--lx-space-xs);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* --- Contenu ------------------------------------------------------------- */
+.lx-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.lx-card__vendor {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+.lx-card__title {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.lx-card__link {
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+}
+
+/* Toute la carte devient cliquable via le lien du titre */
+.lx-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.lx-card__link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Le focus est dessiné autour de la carte entière */
+.lx-card:has(.lx-card__link:focus-visible) {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.6rem;
+  border-radius: var(--lx-radius);
+}
+
+@media (hover: hover) {
+  .lx-card:hover .lx-card__link {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+.lx-card .lx-price__current {
+  font-size: 1.5rem;
+}
+
+/* --- Actions (au-dessus du lien étendu) ---------------------------------- */
+.lx-card__actions {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 0.6rem;
+}
+
+.lx-card__form {
+  margin: 0;
+}
