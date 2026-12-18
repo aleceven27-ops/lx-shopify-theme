@@ -620,6 +620,16 @@
       "shipping_progress_label": "Progress towards free shipping",
       "upsell_add": "Add",
       "upsell_variant_label": "Choose an option for {{ title }}"
+    },
+    "seo": {
+      "tagged": "Tagged \"{{ tags }}\"",
+      "page": "Page {{ page }}"
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumb",
+      "home": "Home",
+      "collections": "Collections",
+      "search": "Search"
     }
   }
 }

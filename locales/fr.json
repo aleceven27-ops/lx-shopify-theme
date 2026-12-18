@@ -632,6 +632,16 @@
       "shipping_progress_label": "Progression vers la livraison offerte",
       "upsell_add": "Ajouter",
       "upsell_variant_label": "Choisir une option pour {{ title }}"
+    },
+    "seo": {
+      "tagged": "Tag « {{ tags }} »",
+      "page": "Page {{ page }}"
+    },
+    "breadcrumbs": {
+      "label": "Fil d'Ariane",
+      "home": "Accueil",
+      "collections": "Collections",
+      "search": "Recherche"
     }
   }
 }

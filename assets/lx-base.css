@@ -552,3 +552,71 @@ lx-carousel:not(:defined) .lx-carousel__nav {
   visibility: hidden;
 }
 
+
+/* ==========================================================================
+   Fil d'Ariane (snippets/lx-breadcrumbs.liquid)
+   Une ligne ; sur mobile, défile horizontalement plutôt que de passer à la ligne.
+   ========================================================================== */
+.lx-breadcrumbs__list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.lx-breadcrumbs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.lx-breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Séparateur « › » dessiné en CSS : rien de lu par les lecteurs d'écran */
+.lx-breadcrumbs__item + .lx-breadcrumbs__item::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.9rem;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  opacity: 0.45;
+  transform: rotate(45deg);
+}
+
+.lx-breadcrumbs__link {
+  color: rgba(var(--color-foreground), 0.72);
+  text-decoration: none;
+  text-underline-offset: 0.3rem;
+}
+
+.lx-breadcrumbs__link:hover {
+  color: rgb(var(--color-foreground));
+  text-decoration: underline;
+}
+
+/* Le dernier élément (page courante) peut rétrécir : les liens restent
+   entiers et le titre est tronqué avec « … » au lieu d'être coupé net. */
+.lx-breadcrumbs__item:last-child {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Le titre courant est tronqué s'il est trop long */
+.lx-breadcrumbs__current {
+  display: inline-block;
+  max-width: min(32ch, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  color: rgb(var(--color-foreground));
+  font-weight: 500;
+}

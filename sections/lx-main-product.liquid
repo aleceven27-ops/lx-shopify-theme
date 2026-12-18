@@ -294,13 +294,8 @@
   {%- endif -%}
 </product-info>
 
-{%- comment -%}
-  Données structurées Product (provisoire : le schema natif de Shopify).
-  Remplacé à l'étape SEO par lx-schema-product (livraison, retours, avis).
-{%- endcomment -%}
-<script type="application/ld+json">
-  {{ product | structured_data }}
-</script>
+{%- comment -%} Données structurées Product : prix, livraison, retours, note (Google) {%- endcomment -%}
+{%- render 'lx-schema-product', product: product -%}
 
 {% schema %}
 {

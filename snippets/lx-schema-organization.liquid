@@ -1,0 +1,105 @@
+{%- doc -%}
+  Données structurées de l'entreprise (JSON-LD), sur la page d'accueil
+  uniquement, comme Google le recommande : nom, logo, réseaux sociaux,
+  contact du service client, politique de retour.
+
+  Remplace le bloc Organization de Dawn (qui listait aussi les réseaux
+  sociaux vides et une URL erronée) et complète le bloc WebSite (recherche).
+
+  Réglages : ★ Premium – SEO, Réseaux sociaux, Logo (en-tête).
+
+  @example
+  {% render 'lx-schema-organization' %}
+{%- enddoc -%}
+
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign org_id = request.origin | append: '/#organization'
+    assign social_links = settings.social_facebook_link | append: '|' | append: settings.social_instagram_link | append: '|' | append: settings.social_tiktok_link | append: '|' | append: settings.social_youtube_link | append: '|' | append: settings.social_pinterest_link | append: '|' | append: settings.social_twitter_link | append: '|' | append: settings.social_snapchat_link | append: '|' | append: settings.social_tumblr_link | append: '|' | append: settings.social_vimeo_link | split: '|' | compact
+
+    assign countries_raw = settings.lx_shipping_countries | default: 'FR' | upcase | split: ','
+    assign logo = settings.logo
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": {{ settings.lx_org_type | default: 'OnlineStore' | json }},
+      "@id": {{ org_id | json }},
+      "name": {{ shop.name | json }},
+      {%- if settings.lx_legal_name != blank %}
+        "legalName": {{ settings.lx_legal_name | json }},
+      {%- endif %}
+      "url": {{ request.origin | append: '/' | json }},
+      {%- if shop.description != blank %}
+        "description": {{ shop.description | json }},
+      {%- endif %}
+      {%- if logo %}
+        "logo": {
+          "@type": "ImageObject",
+          "url": {{ logo | image_url: width: 600 | prepend: 'https:' | json }},
+          "width": 600,
+          "height": {{ 600 | divided_by: logo.aspect_ratio | round }}
+        },
+      {%- endif %}
+      {%- if settings.lx_support_email != blank or settings.lx_support_phone != blank %}
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          {%- if settings.lx_support_email != blank %}
+            "email": {{ settings.lx_support_email | strip | json }},
+          {%- endif %}
+          {%- if settings.lx_support_phone != blank %}
+            "telephone": {{ settings.lx_support_phone | strip | json }},
+          {%- endif %}
+          "availableLanguage": ["French"]
+        },
+      {%- endif %}
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": [
+          {%- for c in countries_raw -%}
+            {{ c | strip | json }}{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ],
+        {%- if settings.lx_return_days > 0 %}
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": {{ settings.lx_return_days }},
+          "returnMethod": "https://schema.org/ReturnByMail",
+          "returnFees": "https://schema.org/{{ settings.lx_return_fees | default: 'FreeReturn' }}"
+        {%- else %}
+          "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+        {%- endif %}
+      },
+      "sameAs": [
+        {%- assign first = true -%}
+        {%- for link in social_links -%}
+          {%- assign link = link | strip -%}
+          {%- if link != blank -%}
+            {%- unless first %},{% endunless -%}
+            {{ link | json }}
+            {%- assign first = false -%}
+          {%- endif -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": {{ request.origin | append: '/#website' | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: '/' | json }},
+      "inLanguage": {{ request.locale.iso_code | json }},
+      "publisher": { "@id": {{ org_id | json }} },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }}
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}

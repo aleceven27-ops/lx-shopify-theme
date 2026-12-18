@@ -19,26 +19,56 @@
   endif
 %}
 
-<meta property="og:site_name" content="{{ shop.name }}">
+{%- comment -%}
+  LX : og:locale (fr_FR…), images en https à 1200 px avec texte alternatif,
+  prix au format attendu par Facebook/Pinterest (point décimal, sans espace),
+  disponibilité produit, compte X (x.com ou twitter.com).
+{%- endcomment -%}
+{%- liquid
+  assign og_locale = request.locale.iso_code | replace: '-', '_'
+  unless og_locale contains '_'
+    assign og_region = localization.country.iso_code | default: 'FR'
+    assign og_locale = og_locale | append: '_' | append: og_region
+  endunless
+-%}
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:locale" content="{{ og_locale }}">
 <meta property="og:url" content="{{ og_url }}">
 <meta property="og:title" content="{{ og_title | escape }}">
 <meta property="og:type" content="{{ og_type }}">
 <meta property="og:description" content="{{ og_description | escape }}">
 
 {%- if page_image -%}
-  <meta property="og:image" content="http:{{ page_image | image_url }}">
-  <meta property="og:image:secure_url" content="https:{{ page_image | image_url }}">
-  <meta property="og:image:width" content="{{ page_image.width }}">
-  <meta property="og:image:height" content="{{ page_image.height }}">
+  {%- assign og_image_url = page_image | image_url: width: 1200 | prepend: 'https:' -%}
+  {%- assign og_image_height = 1200 | divided_by: page_image.aspect_ratio | round -%}
+  <meta property="og:image" content="{{ og_image_url }}">
+  <meta property="og:image:secure_url" content="{{ og_image_url }}">
+  {%- if page_image.width >= 1200 %}
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="{{ og_image_height }}">
+  {%- else %}
+    <meta property="og:image:width" content="{{ page_image.width }}">
+    <meta property="og:image:height" content="{{ page_image.height }}">
+  {%- endif %}
+  <meta property="og:image:alt" content="{{ page_image.alt | default: og_title | escape }}">
+  <meta name="twitter:image" content="{{ og_image_url }}">
 {%- endif -%}
 
 {%- if request.page_type == 'product' -%}
-  <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html }}">
+  {%- assign og_variant = product.selected_or_first_available_variant -%}
+  <meta property="og:price:amount" content="{{ og_variant.price | divided_by: 100.0 | round: 2 }}">
   <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
+  <meta property="product:price:amount" content="{{ og_variant.price | divided_by: 100.0 | round: 2 }}">
+  <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+  <meta property="product:availability" content="{% if og_variant.available %}in stock{% else %}out of stock{% endif %}">
+  {%- if product.vendor != blank %}
+    <meta property="product:brand" content="{{ product.vendor | escape }}">
+  {%- endif %}
 {%- endif -%}
 
 {%- if settings.social_twitter_link != blank -%}
-  <meta name="twitter:site" content="{{ settings.social_twitter_link | split: 'twitter.com/' | last | prepend: '@' }}">
+  {%- assign twitter_handle = settings.social_twitter_link | replace: 'x.com/', 'twitter.com/' | split: 'twitter.com/' | last | split: '?' | first | remove: '/' | remove: '@' -%}
+  <meta name="twitter:site" content="@{{ twitter_handle }}">
 {%- endif -%}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title | escape }}">

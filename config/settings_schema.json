@@ -1688,5 +1688,101 @@
         "info": "Utilisé seulement si la valeur n'a pas de pastille native Shopify (metafield de catégorie couleur)."
       }
     ]
+  },
+  {
+    "name": "★ Premium – SEO",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Ces informations alimentent les données structurées lues par Google (fiche entreprise, résultats produits enrichis). Elles doivent être exactes et cohérentes avec vos CGV."
+      },
+      {
+        "type": "header",
+        "content": "Entreprise"
+      },
+      {
+        "type": "select",
+        "id": "lx_org_type",
+        "label": "Type d'entreprise",
+        "options": [
+          {
+            "value": "OnlineStore",
+            "label": "Boutique en ligne"
+          },
+          {
+            "value": "Organization",
+            "label": "Organisation"
+          }
+        ],
+        "default": "OnlineStore"
+      },
+      {
+        "type": "text",
+        "id": "lx_legal_name",
+        "label": "Raison sociale",
+        "info": "Ex. : LX SAS. Laissez vide pour utiliser le nom de la boutique."
+      },
+      {
+        "type": "text",
+        "id": "lx_support_email",
+        "label": "E-mail du service client"
+      },
+      {
+        "type": "text",
+        "id": "lx_support_phone",
+        "label": "Téléphone du service client",
+        "info": "Format international conseillé : +33 1 23 45 67 89"
+      },
+      {
+        "type": "text",
+        "id": "lx_shipping_countries",
+        "label": "Pays de livraison (codes ISO)",
+        "default": "FR",
+        "info": "Séparés par des virgules, ex. : FR, BE, LU, CH"
+      },
+      {
+        "type": "header",
+        "content": "Retours"
+      },
+      {
+        "type": "select",
+        "id": "lx_return_fees",
+        "label": "Frais de retour",
+        "options": [
+          {
+            "value": "FreeReturn",
+            "label": "Retour gratuit"
+          },
+          {
+            "value": "ReturnFeesCustomerResponsibility",
+            "label": "À la charge du client"
+          }
+        ],
+        "default": "FreeReturn",
+        "info": "Le délai de retour se règle dans ★ Premium – Livraison."
+      },
+      {
+        "type": "header",
+        "content": "Avis clients"
+      },
+      {
+        "type": "checkbox",
+        "id": "lx_schema_rating",
+        "label": "Envoyer la note moyenne à Google",
+        "default": true,
+        "info": "Utilise les métachamps reviews.rating et reviews.rating_count (remplis par Judge.me et la plupart des apps d'avis). Décochez si votre app d'avis ajoute déjà ses propres données structurées, pour éviter un doublon."
+      },
+      {
+        "type": "header",
+        "content": "Fil d'Ariane"
+      },
+      {
+        "type": "checkbox",
+        "id": "lx_breadcrumb_collection",
+        "label": "Inclure la collection dans le fil d'Ariane des produits",
+        "default": true,
+        "info": "Accueil > Collection > Produit. Utilise la collection de navigation, sinon la première collection du produit."
+      }
+    ]
   }
 ]

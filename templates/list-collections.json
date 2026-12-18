@@ -9,9 +9,18 @@
         "columns_desktop": 3,
         "columns_mobile": "2"
       }
+    },
+    "breadcrumbs": {
+      "type": "lx-breadcrumbs",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "padding_top": 16,
+        "padding_bottom": 0
+      }
     }
   },
   "order": [
+    "breadcrumbs",
     "main"
   ]
 }

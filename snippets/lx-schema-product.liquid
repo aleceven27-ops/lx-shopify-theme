@@ -1,0 +1,180 @@
+{%- doc -%}
+  Données structurées Product (JSON-LD) pour les résultats enrichis Google :
+  prix et disponibilité par variante, GTIN, marque, images, note moyenne,
+  frais et délais de livraison, politique de retour.
+
+  Remplace le filtre générique {{ product | structured_data }} qui n'expose ni
+  la livraison, ni les retours, ni les avis.
+
+  Sources :
+  - Livraison : ★ Premium – Livraison (prix standard, seuil de gratuité) et le
+    métachamp custom.delai_livraison (ex. « 5-9 », en jours ouvrés) ;
+  - Retours : ★ Premium – Livraison (délai) et ★ Premium – SEO (frais) ;
+  - Pays : ★ Premium – SEO > Pays de livraison ;
+  - Note : métachamps reviews.rating / reviews.rating_count (Judge.me…).
+
+  @param {product} product - Le produit.
+
+  @example
+  {% render 'lx-schema-product', product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign product_url = request.origin | append: product.url
+  assign currency = cart.currency.iso_code
+  assign price_valid_until = 'now' | date: '%Y' | plus: 1 | append: '-12-31'
+
+  # --- Pays de livraison / retour -------------------------------------------
+  assign countries_raw = settings.lx_shipping_countries | default: 'FR' | upcase | split: ','
+  capture countries_json
+    for c in countries_raw
+      assign code = c | strip
+      if code != blank
+        echo code | json
+        unless forloop.last
+          echo ','
+        endunless
+      endif
+    endfor
+  endcapture
+
+  # --- Délai de livraison (jours ouvrés), même règle que lx-delivery-estimate ---
+  assign delay = product.metafields.custom.delai_livraison.value | default: settings.lx_delivery_default | default: '5-9' | remove: ' '
+  assign delay_parts = delay | split: '-'
+  assign transit_min = delay_parts.first | plus: 0
+  assign transit_max = delay_parts.last | plus: 0
+  if transit_max < transit_min
+    assign transit_max = transit_min
+  endif
+
+  # --- Livraison : prix standard et seuil (devise de la boutique uniquement) --
+  assign shipping_cents = settings.lx_shipping_price | default: '0' | replace: ',', '.' | times: 100 | round
+  assign threshold_cents = settings.lx_free_shipping_threshold | default: 0 | times: 100 | round
+  assign include_shipping = false
+  if currency == shop.currency and transit_min > 0
+    assign include_shipping = true
+  endif
+
+  # --- Note moyenne ------------------------------------------------------------
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+  assign include_rating = false
+  if settings.lx_schema_rating and rating != blank and rating_count > 0
+    assign include_rating = true
+  endif
+
+  # Espaces conservés entre paragraphes et lignes (sinon « mot1mot2 »)
+  assign seo_description = product.description | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | replace: '<br', ' <br' | strip_html | newline_to_br | replace: '<br />', ' ' | strip_newlines | replace: '  ', ' ' | strip | truncate: 5000
+  if seo_description == blank
+    assign seo_description = product.title
+  endif
+-%}
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": {{ product_url | append: '#product' | json }},
+    "name": {{ product.title | json }},
+    "url": {{ product_url | json }},
+    "description": {{ seo_description | json }},
+    {%- if product.vendor != blank %}
+      "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+    {%- endif %}
+    {%- if product.type != blank %}
+      "category": {{ product.type | json }},
+    {%- endif %}
+    {%- if product.media.size > 0 %}
+      "image": [
+        {%- for media in product.media limit: 6 -%}
+          {{ media.preview_image | image_url: width: 1920 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ],
+    {%- endif %}
+    {%- if include_rating %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ rating.rating | json }},
+        "bestRating": {{ rating.scale_max | default: 5 | json }},
+        "worstRating": {{ rating.scale_min | default: 1 | json }},
+        "ratingCount": {{ rating_count }}
+      },
+    {%- endif %}
+    "offers": [
+      {%- for variant in product.variants limit: 100 -%}
+        {%- liquid
+          assign barcode = variant.barcode | strip
+          assign barcode_letters = barcode | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+          assign gtin_ok = false
+          if barcode != blank and barcode_letters == blank
+            if barcode.size == 8 or barcode.size == 12 or barcode.size == 13 or barcode.size == 14
+              assign gtin_ok = true
+            endif
+          endif
+
+          assign variant_shipping = shipping_cents
+          if threshold_cents > 0 and variant.price >= threshold_cents
+            assign variant_shipping = 0
+          endif
+        -%}
+        {
+          "@type": "Offer",
+          "url": {{ product_url | append: '?variant=' | append: variant.id | json }},
+          {%- if variant.sku != blank %}
+            "sku": {{ variant.sku | json }},
+          {%- endif %}
+          {%- if gtin_ok %}
+            "gtin": {{ barcode | json }},
+          {%- endif %}
+          {%- unless product.has_only_default_variant %}
+            "name": {{ product.title | append: ' – ' | append: variant.title | json }},
+          {%- endunless %}
+          "price": {{ variant.price | divided_by: 100.0 | json }},
+          "priceCurrency": {{ currency | json }},
+          "priceValidUntil": {{ price_valid_until | json }},
+          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": { "@type": "Organization", "name": {{ shop.name | json }} },
+          {%- if include_shipping %}
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": {{ variant_shipping | divided_by: 100.0 | json }},
+                "currency": {{ currency | json }}
+              },
+              "shippingDestination": [
+                {%- for c in countries_raw -%}
+                  {%- assign code = c | strip -%}
+                  { "@type": "DefinedRegion", "addressCountry": {{ code | json }} }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ],
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": {{ transit_min }},
+                  "maxValue": {{ transit_max }},
+                  "unitCode": "DAY"
+                }
+              }
+            },
+          {%- endif %}
+          "hasMerchantReturnPolicy": {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": [{{ countries_json }}],
+            {%- if settings.lx_return_days > 0 %}
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": {{ settings.lx_return_days }},
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/{{ settings.lx_return_fees | default: 'FreeReturn' }}"
+            {%- else %}
+              "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+            {%- endif %}
+          }
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>

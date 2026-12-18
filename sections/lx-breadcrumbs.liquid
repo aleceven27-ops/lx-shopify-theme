@@ -1,0 +1,66 @@
+{%- comment -%}
+  ============================================================================
+  LX — Fil d'Ariane
+  ----------------------------------------------------------------------------
+  À placer en haut des modèles produit, collection, page, blog, article,
+  recherche. Affiche le chemin de navigation et envoie à Google les
+  données BreadcrumbList correspondantes (snippets/lx-breadcrumbs.liquid).
+  ============================================================================
+{%- endcomment -%}
+
+{%- render 'lx-section-padding', section: section -%}
+
+<div class="lx-section color-{{ section.settings.color_scheme }} gradient lx-pad-{{ section.id }}">
+  <div class="lx-container">
+    {%- render 'lx-breadcrumbs' -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "LX – Fil d'Ariane",
+  "tag": "div",
+  "class": "lx-breadcrumbs-section",
+  "disabled_on": {
+    "templates": ["index", "cart", "password"],
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Le chemin s'adapte automatiquement à la page. Pour les produits, la collection affichée se règle dans Paramètres du thème > ★ Premium – SEO."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Palette de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Fil d'Ariane"
+    }
+  ]
+}
+{% endschema %}

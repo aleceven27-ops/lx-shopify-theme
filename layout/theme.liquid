@@ -15,16 +15,26 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- comment -%} LX : mentions « tag » et « page » traduites {%- endcomment -%}
+    {%- if current_tags -%}{%- assign tags_list = current_tags | join: ', ' -%}{%- endif -%}
     <title>
       {{ page_title }}
-      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
-      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- if current_tags %} &ndash; {{ 'lx.seo.tagged' | t: tags: tags_list }}{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'lx.seo.page' | t: page: current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
 
     {% if page_description %}
       <meta name="description" content="{{ page_description | escape }}">
     {% endif %}
+
+    {%- comment -%}
+      LX : pages sans valeur pour Google (résultats de recherche interne,
+      collections filtrées par tag) → non indexées, liens suivis.
+    {%- endcomment -%}
+    {%- if request.page_type == 'search' or current_tags -%}
+      <meta name="robots" content="noindex, follow">
+    {%- endif -%}
 
     {% render 'meta-tags' %}
 

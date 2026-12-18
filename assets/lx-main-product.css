@@ -608,8 +608,9 @@
 }
 
 /* Indisponible : barré en diagonale, toujours sélectionnable (Dawn l'affiche épuisé) */
+/* Contraste 5:1 minimum (WCAG AA) : l'option reste sélectionnable, seul le trait indique l'indisponibilité */
 .lx-variants__label--unavailable {
-  color: rgba(var(--color-foreground), 0.45);
+  color: rgba(var(--color-foreground), 0.62);
 }
 
 .lx-variants__label--unavailable::after {

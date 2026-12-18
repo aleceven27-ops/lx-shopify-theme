@@ -1,0 +1,99 @@
+{%- doc -%}
+  Fil d'Ariane visible + données structurées BreadcrumbList.
+
+  Une seule liste d'étapes sert aux deux sorties : le fil affiché et celui lu
+  par Google sont donc toujours identiques (exigence de Google).
+
+  - Produit : Accueil > Collection (option) > Produit
+  - Collection : Accueil > Collection
+  - Article : Accueil > Blog > Article ; Blog / Page : Accueil > Titre
+  - Recherche, liste des collections : Accueil > Libellé
+  Rien n'est affiché sur la page d'accueil.
+
+  @example
+  {% render 'lx-breadcrumbs' %}
+{%- enddoc -%}
+
+{%- liquid
+  # Chaque étape = "titre::url", séparées par "^^". L'URL vide = page courante.
+  assign sep = '^^'
+  assign crumbs = ''
+
+  case request.page_type
+    when 'product'
+      if settings.lx_breadcrumb_collection
+        assign crumb_collection = collection
+        if crumb_collection == blank
+          for c in product.collections
+            unless c.handle == 'all' or c.handle == 'frontpage'
+              assign crumb_collection = c
+              break
+            endunless
+          endfor
+        endif
+        if crumb_collection
+          assign crumbs = crumbs | append: crumb_collection.title | append: '::' | append: crumb_collection.url | append: sep
+        endif
+      endif
+      assign crumbs = crumbs | append: product.title | append: '::'
+    when 'collection'
+      assign crumbs = crumbs | append: collection.title | append: '::'
+    when 'list-collections'
+      assign label = 'lx.breadcrumbs.collections' | t
+      assign crumbs = crumbs | append: label | append: '::'
+    when 'blog'
+      assign crumbs = crumbs | append: blog.title | append: '::'
+    when 'article'
+      assign crumbs = crumbs | append: blog.title | append: '::' | append: blog.url | append: sep | append: article.title | append: '::'
+    when 'page'
+      assign crumbs = crumbs | append: page.title | append: '::'
+    when 'search'
+      assign label = 'lx.breadcrumbs.search' | t
+      assign crumbs = crumbs | append: label | append: '::'
+  endcase
+
+  assign home_label = 'lx.breadcrumbs.home' | t
+  assign steps = home_label | append: '::' | append: routes.root_url | append: sep | append: crumbs | split: sep
+-%}
+
+{%- if request.page_type != 'index' and crumbs != blank -%}
+  <nav class="lx-breadcrumbs" aria-label="{{ 'lx.breadcrumbs.label' | t }}">
+    <ol class="lx-breadcrumbs__list" role="list">
+      {%- for step in steps -%}
+        {%- assign parts = step | split: '::' -%}
+        <li class="lx-breadcrumbs__item">
+          {%- if forloop.last -%}
+            <span class="lx-breadcrumbs__current" aria-current="page">{{ parts[0] | escape }}</span>
+          {%- else -%}
+            <a class="lx-breadcrumbs__link" href="{{ parts[1] }}">{{ parts[0] | escape }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+  </nav>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {%- for step in steps -%}
+          {%- liquid
+            assign parts = step | split: '::'
+            if forloop.last
+              assign item_url = canonical_url
+            else
+              assign item_url = request.origin | append: parts[1]
+            endif
+          -%}
+          {
+            "@type": "ListItem",
+            "position": {{ forloop.index }},
+            "name": {{ parts[0] | json }},
+            "item": {{ item_url | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
