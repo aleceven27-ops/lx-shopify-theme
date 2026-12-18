@@ -1,0 +1,70 @@
+{%- doc -%}
+  Carte compacte d'un produit suggéré dans le tiroir panier (upsell).
+
+  Ajout au panier via le <product-form> de Dawn : le tiroir est ensuite re-rendu
+  par la Section Rendering API (le produit ajouté disparaît de la suggestion,
+  la barre de livraison et le total se mettent à jour).
+  Produit à variantes : un petit menu déroulant des variantes disponibles.
+
+  @param {product} product - Le produit à proposer.
+  @param {string} [heading] - Titre au-dessus de la carte.
+
+  @example
+  {% render 'lx-cart-upsell-item', product: settings.lx_cart_upsell_product, heading: 'Complétez votre commande' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'LxUpsellForm-' | append: product.id
+  assign title_id = 'LxUpsellTitle-' | append: product.id
+-%}
+
+<div class="lx-upsell">
+  {%- if heading != blank -%}
+    <p class="lx-upsell__heading">{{ heading | escape }}</p>
+  {%- endif -%}
+
+  <div class="lx-upsell__card">
+    <a href="{{ product.url }}" class="lx-upsell__media" tabindex="-1" aria-hidden="true">
+      {%- if product.featured_media -%}
+        {{
+          product.featured_media.preview_image
+          | image_url: width: 160
+          | image_tag:
+            loading: 'lazy',
+            widths: '80, 120, 160',
+            sizes: '64px',
+            alt: ''
+        }}
+      {%- endif -%}
+    </a>
+
+    <div class="lx-upsell__info">
+      <a href="{{ product.url }}" class="lx-upsell__title" id="{{ title_id }}">{{ product.title | escape }}</a>
+      {%- render 'lx-price', product: product, variant: variant, show_badge: false -%}
+    </div>
+
+    <product-form class="lx-upsell__form" data-section-id="lx-upsell" data-hide-errors="true">
+      {%- form 'product', product, id: form_id, class: 'lx-upsell__form-inner', novalidate: 'novalidate' -%}
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ variant.id }}" disabled>
+        {%- else -%}
+          <label class="lx-sr-only" for="{{ form_id }}-id">
+            {{- 'lx.cart.upsell_variant_label' | t: title: product.title -}}
+          </label>
+          <select id="{{ form_id }}-id" name="id" class="lx-upsell__select">
+            {%- for v in product.variants -%}
+              {%- if v.available -%}
+                <option value="{{ v.id }}" {% if v.id == variant.id %}selected{% endif %}>{{ v.title | escape }}</option>
+              {%- endif -%}
+            {%- endfor -%}
+          </select>
+        {%- endif -%}
+        <button type="submit" name="add" class="lx-btn lx-btn--sm lx-upsell__add" aria-describedby="{{ title_id }}">
+          <span>{{ 'lx.cart.upsell_add' | t }}</span>
+          {%- render 'loading-spinner' -%}
+        </button>
+      {%- endform -%}
+    </product-form>
+  </div>
+</div>

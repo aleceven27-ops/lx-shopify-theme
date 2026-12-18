@@ -1,0 +1,232 @@
+/* ==========================================================================
+   LX — Compléments du panier : barre de livraison offerte + upsell
+   (snippets/lx-free-shipping-bar.liquid, lx-cart-upsell*.liquid)
+   ========================================================================== */
+
+/* --- Barre de livraison offerte ------------------------------------------ */
+lx-shipping-bar {
+  display: block;
+}
+
+.lx-ship {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.lx-ship--drawer {
+  padding: 0 0 1.4rem;
+}
+
+.lx-ship--page {
+  margin-bottom: var(--lx-space-md);
+  padding: var(--lx-space-sm) var(--lx-space-md);
+  border-radius: var(--lx-radius);
+  background: var(--lx-accent-soft);
+}
+
+.lx-ship__text {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.4;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-ship__text strong {
+  font-weight: 700;
+}
+
+.lx-ship__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--lx-accent-text);
+}
+
+.lx-ship__track {
+  position: relative;
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--color-foreground), 0.1);
+}
+
+.lx-ship__fill {
+  display: block;
+  width: var(--lx-ship-percent, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lx-accent);
+  transition: width 700ms var(--lx-ease);
+}
+
+/* Seuil atteint : vert « succès » + léger reflet animé */
+.lx-ship.is-complete .lx-ship__fill {
+  background: var(--lx-success);
+}
+
+.lx-ship.is-complete .lx-ship__icon {
+  color: var(--lx-success);
+}
+
+.lx-motion .lx-ship.is-complete .lx-ship__fill {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: lx-ship-shine 1.4s var(--lx-ease) 0.4s 1 both;
+}
+
+@keyframes lx-ship-shine {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* --- Upsell ------------------------------------------------------------- */
+lx-cart-upsell {
+  display: block;
+}
+
+.lx-upsell {
+  padding: 1.4rem 0;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.12);
+}
+
+.lx-upsell-slot.is-loaded .lx-upsell {
+  animation: lx-upsell-in var(--lx-duration-slow) var(--lx-ease);
+}
+
+@keyframes lx-upsell-in {
+  from { opacity: 0; transform: translateY(0.6rem); }
+  to { opacity: 1; transform: none; }
+}
+
+.lx-upsell__heading {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+.lx-upsell__card {
+  display: grid;
+  grid-template-columns: 6.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  padding: 1rem;
+  border-radius: var(--lx-radius);
+  background: rgba(var(--color-foreground), 0.04);
+}
+
+.lx-upsell__media {
+  display: block;
+  grid-row: span 2;
+  align-self: start;
+  width: 6.4rem;
+  height: 6.4rem;
+  overflow: hidden;
+  border-radius: var(--lx-radius-sm);
+  background: rgb(var(--color-background));
+}
+
+.lx-upsell__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lx-upsell__info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.lx-upsell__title {
+  overflow: hidden;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.lx-upsell__title:hover {
+  text-decoration: underline;
+}
+
+.lx-upsell .lx-price {
+  font-size: 1.3rem;
+}
+
+.lx-upsell .lx-price__current {
+  font-size: 1.4rem;
+}
+
+.lx-upsell .lx-price__savings,
+.lx-upsell .lx-price__unit {
+  display: none;
+}
+
+.lx-upsell__form-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+/* Produit à variantes : le menu + le bouton passent sous le titre */
+.lx-upsell__card:has(.lx-upsell__select) .lx-upsell__form {
+  grid-column: 2 / -1;
+}
+
+.lx-upsell__card:has(.lx-upsell__select) .lx-upsell__info {
+  grid-column: 2 / -1;
+}
+
+.lx-upsell__select {
+  flex: 1;
+  min-width: 0;
+  height: 3.6rem;
+  padding: 0 2.8rem 0 1rem;
+  border: 1px solid rgba(var(--color-foreground), 0.22);
+  border-radius: var(--lx-radius-sm);
+  background: rgb(var(--color-background))
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.8rem center / 1.4rem;
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  font-size: 1.3rem;
+  appearance: none;
+}
+
+.lx-upsell__select:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.1rem;
+}
+
+.lx-upsell__add {
+  flex-shrink: 0;
+  min-height: 3.6rem;
+  white-space: nowrap;
+}
+
+/* --- Intégration au tiroir Dawn ----------------------------------------- */
+/* Dawn masque le pied du tiroir vide avec un sélecteur « + » (voisin direct) :
+   l'upsell s'intercale entre les deux, on reprend donc la règle avec « ~ ». */
+cart-drawer-items.is-empty ~ .drawer__footer,
+cart-drawer-items.is-empty ~ .lx-upsell,
+cart-drawer-items.is-empty ~ lx-cart-upsell {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-ship__fill {
+    transition: none;
+  }
+}

@@ -625,6 +625,13 @@
     },
     "recommendations": {
       "label": "Produits recommandés"
+    },
+    "cart": {
+      "shipping_remaining_html": "Plus que {{ amount }} pour profiter de la livraison offerte",
+      "shipping_reached_html": "Bravo, la livraison vous est <strong>offerte</strong> !",
+      "shipping_progress_label": "Progression vers la livraison offerte",
+      "upsell_add": "Ajouter",
+      "upsell_variant_label": "Choisir une option pour {{ title }}"
     }
   }
 }

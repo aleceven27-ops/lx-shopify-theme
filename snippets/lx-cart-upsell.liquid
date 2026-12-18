@@ -1,0 +1,47 @@
+{%- doc -%}
+  Upsell du tiroir panier : un seul produit suggéré, juste au-dessus du total.
+
+  Ordre de priorité :
+  1. Le produit choisi dans ★ Premium – Panier, s'il est disponible et pas
+     déjà dans le panier (rendu immédiatement côté serveur) ;
+  2. Sinon, si l'option est cochée, une recommandation Shopify basée sur le
+     dernier article ajouté : produits complémentaires (app Search & Discovery)
+     puis produits similaires. Chargée par lx-cart.js (section lx-cart-upsell),
+     avec un cache pour ne pas refaire la requête à chaque mise à jour du panier.
+
+  @example
+  {% render 'lx-cart-upsell' %}
+{%- enddoc -%}
+
+{%- if settings.lx_cart_upsell and cart != empty -%}
+  {%- liquid
+    assign in_cart = ','
+    for item in cart.items
+      assign in_cart = in_cart | append: item.product_id | append: ','
+    endfor
+
+    assign manual = settings.lx_cart_upsell_product
+    assign show_manual = false
+    if manual != blank and manual.available
+      assign needle = ',' | append: manual.id | append: ','
+      unless in_cart contains needle
+        assign show_manual = true
+      endunless
+    endif
+
+    # cart.items est trié du plus récent au plus ancien
+    assign source_id = cart.items.first.product_id
+    assign base_url = routes.product_recommendations_url | append: '?section_id=lx-cart-upsell&limit=6&product_id=' | append: source_id
+  -%}
+
+  {%- if show_manual -%}
+    {%- render 'lx-cart-upsell-item', product: manual, heading: settings.lx_cart_upsell_heading -%}
+  {%- elsif settings.lx_cart_upsell_fallback -%}
+    <lx-cart-upsell
+      class="lx-upsell-slot"
+      data-url="{{ base_url }}&intent=complementary"
+      data-fallback-url="{{ base_url }}&intent=related"
+      data-key="{{ source_id }}{{ in_cart }}"
+    ></lx-cart-upsell>
+  {%- endif -%}
+{%- endif -%}

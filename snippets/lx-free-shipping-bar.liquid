@@ -1,0 +1,91 @@
+{%- doc -%}
+  Barre de progression « Plus que X € pour la livraison offerte ».
+
+  - Calculée côté serveur (aucun délai d'affichage) à partir du total du panier
+    APRÈS remises (cart.total_price), comparé au seuil des réglages du thème
+    (★ Premium – Livraison > Seuil de livraison offerte).
+  - Rafraîchie automatiquement : elle est placée dans les zones que Dawn
+    re-rend à chaque ajout / modification (tiroir panier et page panier).
+  - Animation : lx-cart.js fait glisser la barre depuis sa valeur précédente.
+  - Multi-devises : le seuil est saisi dans la devise de la boutique. Si le
+    client paie dans une autre devise, lx-cart.js convertit le seuil avec le
+    taux Shopify (Shopify.currency.rate) et met le texte à jour.
+  - Masquée si le seuil vaut 0, si le panier est vide ou s'il ne contient
+    rien à expédier (cartes cadeaux, produits numériques).
+
+  @param {string} [context] - 'drawer' ou 'page' (variante de style). Défaut : 'drawer'.
+
+  @example
+  {% render 'lx-free-shipping-bar', context: 'drawer' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign threshold = settings.lx_free_shipping_threshold | default: 0 | times: 100 | round
+  assign context = context | default: 'drawer'
+  assign show_bar = true
+
+  if settings.lx_cart_shipping_bar == false or threshold <= 0 or cart == empty or cart.requires_shipping == false
+    assign show_bar = false
+  endif
+
+  if show_bar
+    assign total = cart.total_price
+    assign remaining = threshold | minus: total
+    if remaining < 0
+      assign remaining = 0
+    endif
+    assign percent = total | times: 100 | divided_by: threshold
+    if percent > 100
+      assign percent = 100
+    endif
+
+    # Devise du client différente de celle de la boutique → conversion en JS
+    assign needs_conversion = false
+    if cart.currency.iso_code != shop.currency
+      assign needs_conversion = true
+    endif
+  endif
+-%}
+
+{%- if show_bar -%}
+  <lx-shipping-bar
+    class="lx-ship lx-ship--{{ context }}{% if remaining == 0 %} is-complete{% endif %}"
+    data-threshold="{{ threshold }}"
+    data-total="{{ total }}"
+    data-percent="{{ percent }}"
+    data-currency="{{ cart.currency.iso_code }}"
+    {% if needs_conversion %}
+      data-convert="true"
+    {% endif %}
+    data-remaining-text="{{ 'lx.cart.shipping_remaining_html' | t: amount: '[amount]' | escape }}"
+    data-reached-text="{{ 'lx.cart.shipping_reached_html' | t | escape }}"
+  >
+    <p class="lx-ship__text" data-ship-text>
+      <span class="lx-ship__icon" aria-hidden="true">
+        {%- if remaining == 0 -%}
+          {%- render 'lx-icon', name: 'check-circle', class: 'lx-icon--sm' -%}
+        {%- else -%}
+          {%- render 'lx-icon', name: 'truck', class: 'lx-icon--sm' -%}
+        {%- endif -%}
+      </span>
+      <span data-ship-message>
+        {%- if remaining == 0 -%}
+          {{ 'lx.cart.shipping_reached_html' | t }}
+        {%- else -%}
+          {%- capture amount -%}<strong>{{ remaining | money }}</strong>{%- endcapture -%}
+          {{ 'lx.cart.shipping_remaining_html' | t: amount: amount }}
+        {%- endif -%}
+      </span>
+    </p>
+    <div
+      class="lx-ship__track"
+      role="progressbar"
+      aria-label="{{ 'lx.cart.shipping_progress_label' | t }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ percent }}"
+    >
+      <span class="lx-ship__fill" style="--lx-ship-percent: {{ percent }}%;"></span>
+    </div>
+  </lx-shipping-bar>
+{%- endif -%}

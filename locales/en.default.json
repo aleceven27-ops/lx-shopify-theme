@@ -613,6 +613,13 @@
     },
     "recommendations": {
       "label": "Recommended products"
+    },
+    "cart": {
+      "shipping_remaining_html": "You're {{ amount }} away from free shipping",
+      "shipping_reached_html": "Nice! You've unlocked <strong>free shipping</strong>",
+      "shipping_progress_label": "Progress towards free shipping",
+      "upsell_add": "Add",
+      "upsell_variant_label": "Choose an option for {{ title }}"
     }
   }
 }

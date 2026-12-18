@@ -1,0 +1,47 @@
+{%- comment -%}
+  ============================================================================
+  LX — Suggestion automatique pour le tiroir panier
+  ----------------------------------------------------------------------------
+  Section « technique », non ajoutable dans l'éditeur (pas de preset).
+  Elle est demandée par lx-cart.js via l'API de recommandations :
+    /recommendations/products?section_id=lx-cart-upsell&product_id=…&intent=…
+  et renvoie le premier produit recommandé, disponible et absent du panier.
+  Utilisée seulement quand aucun produit n'est choisi dans les réglages du
+  thème (★ Premium – Panier), ou quand ce produit est déjà dans le panier.
+  ============================================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign in_cart = ','
+  for item in cart.items
+    assign in_cart = in_cart | append: item.product_id | append: ','
+  endfor
+
+  assign picked = null
+  if recommendations.performed
+    for reco in recommendations.products
+      assign needle = ',' | append: reco.id | append: ','
+      if reco.available and in_cart contains needle
+        continue
+      endif
+      if reco.available and reco.gift_card? == false
+        assign picked = reco
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<div class="lx-upsell-result">
+  {%- if picked -%}
+    {%- render 'lx-cart-upsell-item', product: picked, heading: settings.lx_cart_upsell_heading -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "LX – Upsell panier",
+  "tag": "div",
+  "settings": []
+}
+{% endschema %}
