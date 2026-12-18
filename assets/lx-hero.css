@@ -1,0 +1,391 @@
+/* ==========================================================================
+   LX — Hero (sections/lx-hero.liquid)
+   Média et contenu sont empilés dans la même cellule de grille : la hauteur
+   s'adapte toujours au contenu (pas de texte coupé sur petits écrans).
+   ========================================================================== */
+
+.lx-hero {
+  --lx-hero-h: auto;
+  position: relative;
+}
+
+/* Hauteurs — mobile d'abord */
+.lx-hero--hm-sm { --lx-hero-h: 48svh; }
+.lx-hero--hm-md { --lx-hero-h: 64svh; }
+.lx-hero--hm-lg { --lx-hero-h: 78svh; }
+.lx-hero--hm-full { --lx-hero-h: 100svh; }
+
+@media screen and (min-width: 750px) {
+  .lx-hero--h-sm { --lx-hero-h: 52svh; }
+  .lx-hero--h-md { --lx-hero-h: 68svh; }
+  .lx-hero--h-lg { --lx-hero-h: 82svh; }
+  .lx-hero--h-full { --lx-hero-h: 100svh; }
+}
+
+/* --------------------------------------------------------------------------
+   Médias
+   -------------------------------------------------------------------------- */
+.lx-hero__media {
+  position: relative;
+  overflow: hidden;
+  background: rgba(var(--color-foreground, 0, 0, 0), 0.06);
+}
+
+.lx-hero__media picture,
+.lx-hero__media .lx-hero__img,
+.lx-hero__media > .lx-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lx-hero__img {
+  object-fit: cover;
+}
+
+/* Hauteur fixe : l'image remplit la cellule */
+.lx-hero:not(.lx-hero--hm-adapt) .lx-hero__media picture,
+.lx-hero:not(.lx-hero--hm-adapt) .lx-hero__media > .lx-placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+/* Hauteur « adaptée » sur mobile : l'image garde ses proportions */
+@media screen and (max-width: 749px) {
+  .lx-hero--hm-adapt .lx-hero__img {
+    height: auto;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .lx-hero--hm-adapt .lx-hero__media picture,
+  .lx-hero--hm-adapt .lx-hero__media > .lx-placeholder {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Léger zoom arrière à l'affichage (n'affecte pas le LCP) */
+.lx-motion .lx-hero__img {
+  animation: lx-hero-zoom 1.6s var(--lx-ease) both;
+}
+
+@keyframes lx-hero-zoom {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   Vidéo (injectée par lx-hero-video.js)
+   -------------------------------------------------------------------------- */
+.lx-hero__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.lx-hero__video-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s var(--lx-ease);
+}
+
+.lx-hero__video.is-playing .lx-hero__video-el {
+  opacity: 1;
+}
+
+.lx-hero__video-toggle {
+  position: absolute;
+  right: 1.6rem;
+  bottom: 1.6rem;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color var(--lx-duration) var(--lx-ease);
+}
+
+.lx-hero__video-toggle:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.lx-hero__video-toggle:focus-visible {
+  outline: 0.2rem solid #fff;
+  outline-offset: 0.3rem;
+}
+
+.lx-hero__video-icon--play,
+.lx-hero__video-toggle[aria-pressed='true'] .lx-hero__video-icon--pause {
+  display: none;
+}
+
+.lx-hero__video-toggle[aria-pressed='true'] .lx-hero__video-icon--play {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Contenu
+   -------------------------------------------------------------------------- */
+.lx-hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-md);
+  max-width: var(--lx-hero-content-width, 58rem);
+}
+
+.lx-hero__heading em {
+  font-style: italic;
+  color: var(--lx-accent-text);
+}
+
+.lx-hero__heading-mobile { display: none; }
+
+@media screen and (max-width: 749px) {
+  .lx-hero__heading-desktop { display: none; }
+  .lx-hero__heading-mobile { display: inline; }
+}
+
+.lx-hero__text {
+  max-width: 48ch;
+}
+
+.lx-hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lx-space-sm);
+  margin-top: var(--lx-space-xs);
+}
+
+.lx-hero__proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  font-size: 1.4rem;
+}
+
+/* Entrée en douceur du texte */
+.lx-motion .lx-hero__content > * {
+  animation: lx-hero-in 0.7s var(--lx-ease) both;
+}
+
+.lx-motion .lx-hero__content > *:nth-child(2) { animation-delay: 80ms; }
+.lx-motion .lx-hero__content > *:nth-child(3) { animation-delay: 160ms; }
+.lx-motion .lx-hero__content > *:nth-child(4) { animation-delay: 240ms; }
+.lx-motion .lx-hero__content > *:nth-child(5) { animation-delay: 320ms; }
+
+@keyframes lx-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Mise en page « texte sur le média »
+   ========================================================================== */
+.lx-hero--overlay .lx-hero__inner {
+  display: grid;
+  min-height: var(--lx-hero-h);
+}
+
+.lx-hero--overlay .lx-hero__media,
+.lx-hero--overlay .lx-hero__content-wrap {
+  grid-area: 1 / 1;
+}
+
+.lx-hero--overlay .lx-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lx-hero--text-light {
+  color: #fff;
+}
+
+.lx-hero--text-light .lx-hero__overlay {
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, calc(var(--lx-hero-overlay) + 0.2)) 0%, transparent 60%),
+    rgba(0, 0, 0, var(--lx-hero-overlay));
+}
+
+.lx-hero--text-dark {
+  color: #111;
+}
+
+.lx-hero--text-dark .lx-hero__overlay {
+  background: rgba(255, 255, 255, var(--lx-hero-overlay));
+}
+
+.lx-hero--overlay .lx-hero__heading,
+.lx-hero--overlay .lx-lead,
+.lx-hero--overlay .lx-stars {
+  color: inherit;
+}
+
+.lx-hero--text-light .lx-hero__heading em {
+  color: inherit;
+}
+
+.lx-hero--text-light .lx-hero__heading {
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.18);
+}
+
+.lx-hero--overlay .lx-hero__content-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  padding-block: var(--lx-space-2xl);
+  pointer-events: none; /* le bouton pause vidéo reste cliquable */
+}
+
+.lx-hero--overlay .lx-hero__content {
+  pointer-events: auto;
+}
+
+/* Positions — mobile */
+.lx-hero--overlay.lx-hero--my-top .lx-hero__content-wrap { align-items: flex-start; }
+.lx-hero--overlay.lx-hero--my-middle .lx-hero__content-wrap { align-items: center; }
+.lx-hero--overlay.lx-hero--my-bottom .lx-hero__content-wrap { align-items: flex-end; }
+.lx-hero--overlay.lx-hero--mx-left .lx-hero__content-wrap { justify-content: flex-start; text-align: left; }
+.lx-hero--overlay.lx-hero--mx-center .lx-hero__content-wrap { justify-content: center; text-align: center; }
+
+.lx-hero--overlay.lx-hero--mx-center .lx-hero__content { align-items: center; }
+.lx-hero--overlay.lx-hero--mx-center .lx-hero__buttons,
+.lx-hero--overlay.lx-hero--mx-center .lx-hero__proof { justify-content: center; }
+
+/* Positions — ordinateur */
+@media screen and (min-width: 750px) {
+  .lx-hero--overlay .lx-hero__content-wrap { padding-block: var(--lx-space-3xl); }
+
+  .lx-hero--overlay.lx-hero--y-top .lx-hero__content-wrap { align-items: flex-start; }
+  .lx-hero--overlay.lx-hero--y-middle .lx-hero__content-wrap { align-items: center; }
+  .lx-hero--overlay.lx-hero--y-bottom .lx-hero__content-wrap { align-items: flex-end; }
+
+  .lx-hero--overlay.lx-hero--x-left .lx-hero__content-wrap { justify-content: flex-start; text-align: left; }
+  .lx-hero--overlay.lx-hero--x-center .lx-hero__content-wrap { justify-content: center; text-align: center; }
+  .lx-hero--overlay.lx-hero--x-right .lx-hero__content-wrap { justify-content: flex-end; text-align: left; }
+
+  .lx-hero--overlay.lx-hero--x-left .lx-hero__content,
+  .lx-hero--overlay.lx-hero--x-right .lx-hero__content { align-items: flex-start; }
+  .lx-hero--overlay.lx-hero--x-left .lx-hero__buttons,
+  .lx-hero--overlay.lx-hero--x-left .lx-hero__proof,
+  .lx-hero--overlay.lx-hero--x-right .lx-hero__buttons,
+  .lx-hero--overlay.lx-hero--x-right .lx-hero__proof { justify-content: flex-start; }
+
+  .lx-hero--overlay.lx-hero--x-center .lx-hero__content { align-items: center; }
+  .lx-hero--overlay.lx-hero--x-center .lx-hero__buttons,
+  .lx-hero--overlay.lx-hero--x-center .lx-hero__proof { justify-content: center; }
+}
+
+/* ==========================================================================
+   Mise en page « côte à côte »
+   ========================================================================== */
+.lx-hero--split {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+.lx-hero--split .lx-hero__inner {
+  display: grid;
+  gap: var(--lx-space-xl);
+  align-items: center;
+}
+
+.lx-hero--split .lx-hero__media {
+  aspect-ratio: 4 / 5;
+}
+
+.lx-hero--split.lx-hero--hm-adapt .lx-hero__media {
+  aspect-ratio: auto;
+}
+
+.lx-hero--split.lx-hero--mobile-text-first .lx-hero__media {
+  order: 2;
+}
+
+.lx-hero--split .lx-hero__overlay {
+  display: none;
+}
+
+.lx-hero--split.lx-hero--mx-center .lx-hero__content {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.lx-hero--split.lx-hero--mx-center .lx-hero__buttons,
+.lx-hero--split.lx-hero--mx-center .lx-hero__proof {
+  justify-content: center;
+}
+
+@media screen and (min-width: 990px) {
+  .lx-hero--split .lx-hero__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--lx-space-3xl);
+    min-height: var(--lx-hero-h);
+  }
+
+  .lx-hero--split .lx-hero__media {
+    order: 0;
+    aspect-ratio: auto;
+    align-self: stretch;
+    min-height: 48rem;
+  }
+
+  .lx-hero--split.lx-hero--hm-adapt .lx-hero__media picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lx-hero--split.lx-hero--media-left .lx-hero__media { order: 0; }
+  .lx-hero--split.lx-hero--media-right .lx-hero__media { order: 2; }
+
+  .lx-hero--split .lx-hero__content {
+    margin-inline: 0;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .lx-hero--split .lx-hero__buttons,
+  .lx-hero--split .lx-hero__proof {
+    justify-content: flex-start;
+  }
+
+  .lx-hero--split.lx-hero--x-center .lx-hero__content {
+    margin-inline: auto;
+    text-align: center;
+    align-items: center;
+  }
+
+  .lx-hero--split.lx-hero--x-center .lx-hero__buttons,
+  .lx-hero--split.lx-hero--x-center .lx-hero__proof {
+    justify-content: center;
+  }
+
+  .lx-hero--split.lx-hero--y-top .lx-hero__content-wrap { align-self: start; }
+  .lx-hero--split.lx-hero--y-bottom .lx-hero__content-wrap { align-self: end; }
+}
+
+/* Étoiles lisibles sur un média sombre */
+.lx-hero--text-light .lx-stars__track {
+  background: rgba(255, 255, 255, 0.35);
+}

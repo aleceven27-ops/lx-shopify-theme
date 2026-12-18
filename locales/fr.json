@@ -562,6 +562,13 @@
     "card": {
       "quick_add": "Ajouter au panier",
       "choose_options": "Choisir les options"
+    },
+    "announcement": {
+      "label": "Annonces",
+      "pause": "Mettre en pause le défilement"
+    },
+    "hero": {
+      "pause_video": "Mettre la vidéo en pause"
     }
   }
 }

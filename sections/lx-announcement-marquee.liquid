@@ -1,0 +1,256 @@
+{%- comment -%}
+  ============================================================================
+  LX — Bandeau d'annonce défilant
+  ----------------------------------------------------------------------------
+  - Animation 100 % CSS (aucun JS) : la piste contient 2 groupes identiques et
+    se décale de -50 %, d'où une boucle parfaitement continue.
+  - Chaque groupe répète les messages pour couvrir les écrans larges même avec
+    1 ou 2 messages.
+  - Accessibilité :
+      * seule la première occurrence des messages est lue par les lecteurs
+        d'écran (les copies sont aria-hidden et les liens retirés du tab) ;
+      * bouton pause natif (case à cocher) : exigé par WCAG 2.2.2 pour tout
+        contenu animé de plus de 5 s ;
+      * pause automatique au survol et quand un lien reçoit le focus ;
+      * prefers-reduced-motion : bandeau statique.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-announcement.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign messages = section.blocks.size
+  # Nombre de répétitions par groupe pour remplir un écran de 1920px
+  if messages > 0
+    assign repeat = 8 | divided_by: messages | at_least: 1
+    if repeat > 4
+      assign repeat = 4
+    endif
+  else
+    assign repeat = 1
+  endif
+
+  case section.settings.separator
+    when 'dot'
+      assign sep = '•'
+    when 'star'
+      assign sep = '✦'
+    when 'slash'
+      assign sep = '/'
+    else
+      assign sep = ''
+  endcase
+
+  assign animated = section.settings.animate
+  if messages < 1
+    assign animated = false
+  endif
+-%}
+
+<div
+  class="lx-section lx-marquee color-{{ section.settings.color_scheme }} gradient{% unless animated %} lx-marquee--static{% endunless %}{% if section.settings.direction == 'right' %} lx-marquee--reverse{% endif %}{% if section.settings.pause_on_hover %} lx-marquee--hover-pause{% endif %} lx-marquee--{{ section.settings.text_size }}{% if section.settings.uppercase %} lx-marquee--upper{% endif %}"
+  style="--lx-marquee-duration: {{ section.settings.duration }}s; --lx-marquee-py: {{ section.settings.padding_y }}px; --lx-marquee-sep: '{{ sep }}';"
+  role="region"
+  aria-label="{{ 'lx.announcement.label' | t }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="lx-marquee__viewport">
+    <div class="lx-marquee__track">
+      {%- for group in (1..2) -%}
+        <ul class="lx-marquee__group"{% if group == 2 %} aria-hidden="true"{% endif %} role="list">
+          {%- for i in (1..repeat) -%}
+            {%- liquid
+              assign is_clone = true
+              if group == 1 and i == 1
+                assign is_clone = false
+              endif
+            -%}
+            {%- for block in section.blocks -%}
+              <li
+                class="lx-marquee__item{% if is_clone %} lx-marquee__item--clone{% endif %}{% if sep != '' %} lx-marquee__item--sep{% endif %}"
+                {% if is_clone and group == 1 %}
+                  aria-hidden="true"
+                {% endif %}
+                {% unless is_clone %}
+                  {{ block.shopify_attributes }}
+                {% endunless %}
+              >
+                {%- if block.settings.icon != 'none' -%}
+                  {%- render 'lx-icon', name: block.settings.icon, class: 'lx-icon--sm' -%}
+                {%- endif -%}
+                {%- if block.settings.link != blank -%}
+                  <a
+                    href="{{ block.settings.link }}"
+                    class="lx-marquee__link"
+                    {% if is_clone %}
+                      tabindex="-1"
+                    {% endif %}
+                  >
+                    {{- block.settings.text -}}
+                  </a>
+                {%- else -%}
+                  <span>{{ block.settings.text }}</span>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if animated and section.settings.show_pause -%}
+    <label class="lx-marquee__toggle" title="{{ 'lx.announcement.pause' | t }}">
+      <input type="checkbox" class="lx-sr-only lx-marquee__toggle-input">
+      <span class="lx-sr-only">{{ 'lx.announcement.pause' | t }}</span>
+      <span class="lx-marquee__toggle-icon lx-marquee__toggle-icon--pause">{% render 'lx-icon', name: 'pause', class: 'lx-icon--sm' %}</span>
+      <span class="lx-marquee__toggle-icon lx-marquee__toggle-icon--play">{% render 'lx-icon', name: 'play', class: 'lx-icon--sm' %}</span>
+    </label>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "LX – Bandeau défilant",
+  "tag": "section",
+  "class": "lx-marquee-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "animate",
+      "label": "Faire défiler les messages",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "duration",
+      "label": "Durée d'un tour complet",
+      "info": "Plus la valeur est haute, plus le défilement est lent.",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 40
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Sens",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Vers la gauche" },
+        { "value": "right", "label": "Vers la droite" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause au survol",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause",
+      "label": "Afficher le bouton pause",
+      "info": "Recommandé pour l'accessibilité (WCAG 2.2.2).",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-3"
+    },
+    {
+      "type": "select",
+      "id": "separator",
+      "label": "Séparateur",
+      "default": "star",
+      "options": [
+        { "value": "none", "label": "Aucun" },
+        { "value": "dot", "label": "Point •" },
+        { "value": "star", "label": "Étoile ✦" },
+        { "value": "slash", "label": "Barre /" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Taille du texte",
+      "default": "sm",
+      "options": [
+        { "value": "sm", "label": "Petite" },
+        { "value": "md", "label": "Moyenne" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Majuscules",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Hauteur (marge verticale)",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Texte",
+          "default": "Livraison offerte dès 50 €"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Lien (optionnel)"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icône",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "Aucune" },
+            { "value": "truck", "label": "Camion" },
+            { "value": "return", "label": "Retour" },
+            { "value": "lock", "label": "Cadenas" },
+            { "value": "gift", "label": "Cadeau" },
+            { "value": "star", "label": "Étoile" },
+            { "value": "sparkle", "label": "Éclat" },
+            { "value": "clock", "label": "Horloge" },
+            { "value": "heart", "label": "Cœur" },
+            { "value": "leaf", "label": "Feuille" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Bandeau défilant",
+      "blocks": [
+        { "type": "message", "settings": { "text": "Livraison offerte dès 50 €", "icon": "truck" } },
+        { "type": "message", "settings": { "text": "Retours gratuits sous 14 jours", "icon": "return" } },
+        { "type": "message", "settings": { "text": "Paiement 100 % sécurisé", "icon": "lock" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,44 +1,5 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
-          }
-        },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "button"
-      ],
-      "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
-      }
-    },
     "featured_collection": {
       "type": "featured-collection",
       "settings": {
@@ -66,10 +27,137 @@
         "padding_top": 44,
         "padding_bottom": 36
       }
+    },
+    "lx_hero": {
+      "type": "lx-hero",
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Nouvelle collection"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Le confort, <em>réinventé</em>.",
+            "heading_mobile": "",
+            "size": "h0",
+            "tag": "h1"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Des produits pensés pour durer, livrés chez vous en quelques jours.</p>"
+          }
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {
+            "label_1": "Découvrir",
+            "link_1": "shopify://collections/all",
+            "style_1": "primary",
+            "label_2": "",
+            "link_2": "",
+            "style_2": "secondary"
+          }
+        },
+        "proof": {
+          "type": "social_proof",
+          "settings": {
+            "rating": 4.8,
+            "text": "+2 000 clients satisfaits"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "buttons",
+        "proof"
+      ],
+      "settings": {
+        "layout": "overlay",
+        "video_on_mobile": false,
+        "height_desktop": "lg",
+        "height_mobile": "lg",
+        "content_x": "left",
+        "content_y": "middle",
+        "content_x_mobile": "left",
+        "content_y_mobile": "bottom",
+        "content_width": 58,
+        "text_tone": "light",
+        "overlay_opacity": 30,
+        "color_scheme": "scheme-1",
+        "media_position": "right",
+        "mobile_order": "media-first",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "lx_trust": {
+      "type": "lx-trust-bar",
+      "blocks": {
+        "t1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Livraison offerte",
+            "text": "Dès 50 € d'achat",
+            "link": ""
+          }
+        },
+        "t2": {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "title": "Retours 14 jours",
+            "text": "Satisfait ou remboursé",
+            "link": ""
+          }
+        },
+        "t3": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "title": "Paiement sécurisé",
+            "text": "CB, PayPal, Apple Pay",
+            "link": ""
+          }
+        },
+        "t4": {
+          "type": "item",
+          "settings": {
+            "icon": "support",
+            "title": "SAV réactif",
+            "text": "Réponse sous 24 h ouvrées",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "heading": "",
+        "style": "inline",
+        "mobile_layout": "grid",
+        "dividers": true,
+        "boxed": false,
+        "color_scheme": "scheme-2",
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
     }
   },
   "order": [
-    "image_banner",
+    "lx_hero",
+    "lx_trust",
     "featured_collection"
   ]
 }

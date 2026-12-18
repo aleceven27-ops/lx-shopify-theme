@@ -550,6 +550,13 @@
     "card": {
       "quick_add": "Add to cart",
       "choose_options": "Choose options"
+    },
+    "announcement": {
+      "label": "Announcements",
+      "pause": "Pause scrolling"
+    },
+    "hero": {
+      "pause_video": "Pause video"
     }
   }
 }

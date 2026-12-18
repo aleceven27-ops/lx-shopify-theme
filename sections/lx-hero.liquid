@@ -1,0 +1,575 @@
+{%- comment -%}
+  ============================================================================
+  LX — Hero
+  ----------------------------------------------------------------------------
+  Deux mises en page : texte sur le média (overlay) ou média + texte côte à
+  côte (split). Version mobile dédiée : image, vidéo, hauteur, alignement et
+  titre spécifiques.
+
+  Performance (LCP) :
+  - L'image est TOUJOURS rendue (balise <picture> avec source mobile) ; si la
+    section est la première de la page, elle est chargée en priorité
+    (fetchpriority="high", pas de lazy).
+  - La vidéo n'est qu'une amélioration : elle est stockée dans un <template>
+    et injectée par lx-hero-video.js après le chargement, uniquement pour le
+    format d'écran concerné et jamais si l'utilisateur préfère réduire les
+    animations. Résultat : 0 octet de vidéo sur le chemin critique.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-hero.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign is_first = false
+  if section.index == 1
+    assign is_first = true
+  endif
+
+  # Image de référence : image choisie, sinon aperçu de la vidéo
+  assign image_desktop = s.image
+  if image_desktop == blank and s.video != blank
+    assign image_desktop = s.video.preview_image
+  endif
+  assign image_mobile = s.image_mobile
+  if image_mobile == blank and s.video_mobile != blank
+    assign image_mobile = s.video_mobile.preview_image
+  endif
+
+  assign has_video = false
+  if s.video != blank or s.video_mobile != blank
+    assign has_video = true
+  endif
+
+  if s.layout == 'split'
+    assign sizes = '(min-width: 990px) 50vw, 100vw'
+  else
+    assign sizes = '100vw'
+  endif
+
+  assign overlay_opacity = s.overlay_opacity | divided_by: 100.0
+  assign heading_blocks = section.blocks | where: 'type', 'heading'
+-%}
+
+<section
+  class="lx-section lx-hero lx-hero--{{ s.layout }} lx-hero--h-{{ s.height_desktop }} lx-hero--hm-{{ s.height_mobile }} lx-hero--x-{{ s.content_x }} lx-hero--y-{{ s.content_y }} lx-hero--mx-{{ s.content_x_mobile }} lx-hero--my-{{ s.content_y_mobile }}{% if s.layout == 'split' %} lx-hero--media-{{ s.media_position }} lx-hero--mobile-{{ s.mobile_order }} color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }}{% else %} lx-hero--text-{{ s.text_tone }}{% endif %}"
+  style="--lx-hero-overlay: {{ overlay_opacity }}; --lx-hero-content-width: {{ s.content_width }}rem;"
+  {% if heading_blocks.size > 0 %}
+    aria-labelledby="LxHeroHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="lx-hero__inner{% if s.layout == 'split' %} lx-container{% endif %}">
+    {%- comment -%} ---------- Média ---------- {%- endcomment -%}
+    <div class="lx-hero__media{% if s.layout == 'split' %} lx-media{% endif %}">
+      {%- if image_desktop != blank or image_mobile != blank -%}
+        <picture>
+          {%- if image_mobile != blank -%}
+            <source
+              media="(max-width: 749px)"
+              srcset="
+                {%- for w in (1..5) -%}
+                  {%- assign width = w | times: 300 | plus: 75 -%}
+                  {{ image_mobile | image_url: width: width }} {{ width }}w{% unless forloop.last %}, {% endunless %}
+                {%- endfor -%}
+              "
+              sizes="100vw"
+              width="{{ image_mobile.width }}"
+              height="{{ image_mobile.height }}"
+            >
+          {%- endif -%}
+          {%- liquid
+            assign main_image = image_desktop | default: image_mobile
+            render 'lx-image', image: main_image, sizes: sizes, eager: is_first, class: 'lx-hero__img'
+          -%}
+        </picture>
+      {%- else -%}
+        {%- render 'lx-image', image: blank, placeholder: 'hero-apparel-1' -%}
+      {%- endif -%}
+
+      {%- if has_video -%}
+        {%- comment -%} Vidéo injectée en JS (voir lx-hero-video.js) {%- endcomment -%}
+        <lx-hero-video
+          class="lx-hero__video"
+          data-mobile-fallback="{{ s.video_on_mobile }}"
+        >
+          {%- if s.video != blank -%}
+            <template data-format="desktop">
+              {{-
+                s.video
+                | video_tag:
+                  autoplay: true,
+                  loop: true,
+                  muted: true,
+                  playsinline: true,
+                  controls: false,
+                  preload: 'auto',
+                  class: 'lx-hero__video-el',
+                  image_size: '10x'
+              -}}
+            </template>
+          {%- endif -%}
+          {%- if s.video_mobile != blank -%}
+            <template data-format="mobile">
+              {{-
+                s.video_mobile
+                | video_tag:
+                  autoplay: true,
+                  loop: true,
+                  muted: true,
+                  playsinline: true,
+                  controls: false,
+                  preload: 'auto',
+                  class: 'lx-hero__video-el',
+                  image_size: '10x'
+              -}}
+            </template>
+          {%- endif -%}
+          <button type="button" class="lx-hero__video-toggle" aria-pressed="false" hidden>
+            <span class="lx-sr-only">{{ 'lx.hero.pause_video' | t }}</span>
+            <span class="lx-hero__video-icon lx-hero__video-icon--pause">{% render 'lx-icon', name: 'pause', class: 'lx-icon--sm' %}</span>
+            <span class="lx-hero__video-icon lx-hero__video-icon--play">{% render 'lx-icon', name: 'play', class: 'lx-icon--sm' %}</span>
+          </button>
+        </lx-hero-video>
+      {%- endif -%}
+
+      {%- if s.layout == 'overlay' -%}
+        <div class="lx-hero__overlay" aria-hidden="true"></div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ---------- Contenu ---------- {%- endcomment -%}
+    <div class="lx-hero__content-wrap{% if s.layout == 'overlay' %} lx-container{% endif %}">
+      <div class="lx-hero__content{% if s.layout == 'overlay' %} lx-on-media{% endif %}">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'eyebrow' -%}
+              <p class="lx-eyebrow lx-hero__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+
+            {%- when 'heading' -%}
+              {%- liquid
+                assign tag = block.settings.tag
+                assign heading_mobile = block.settings.heading_mobile
+              -%}
+              <{{ tag }}
+                id="LxHeroHeading-{{ section.id }}"
+                class="lx-{{ block.settings.size }} lx-hero__heading"
+                {{ block.shopify_attributes }}
+              >
+                {%- if heading_mobile != blank -%}
+                  <span class="lx-hero__heading-desktop">{{ block.settings.heading }}</span>
+                  <span class="lx-hero__heading-mobile">{{ heading_mobile }}</span>
+                {%- else -%}
+                  {{- block.settings.heading -}}
+                {%- endif -%}
+              </{{ tag }}>
+
+            {%- when 'text' -%}
+              <div class="lx-lead lx-rte lx-hero__text" {{ block.shopify_attributes }}>
+                {{- block.settings.text -}}
+              </div>
+
+            {%- when 'buttons' -%}
+              {%- liquid
+                if s.layout == 'overlay' and s.text_tone == 'light'
+                  assign primary_class = 'lx-btn'
+                  assign secondary_class = 'lx-btn lx-btn--outline-light'
+                else
+                  assign primary_class = 'lx-btn'
+                  assign secondary_class = 'lx-btn lx-btn--secondary'
+                endif
+              -%}
+              <div class="lx-hero__buttons" {{ block.shopify_attributes }}>
+                {%- if block.settings.label_1 != blank -%}
+                  <a
+                    {% if block.settings.link_1 != blank %}
+                      href="{{ block.settings.link_1 }}"
+                    {% else %}
+                      role="link" aria-disabled="true"
+                    {% endif %}
+                    class="{% if block.settings.style_1 == 'secondary' %}{{ secondary_class }}{% else %}{{ primary_class }}{% endif %}"
+                  >
+                    {{- block.settings.label_1 | escape -}}
+                    {%- render 'lx-icon', name: 'arrow-right', class: 'lx-icon--sm' -%}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.label_2 != blank -%}
+                  <a
+                    {% if block.settings.link_2 != blank %}
+                      href="{{ block.settings.link_2 }}"
+                    {% else %}
+                      role="link" aria-disabled="true"
+                    {% endif %}
+                    class="{% if block.settings.style_2 == 'primary' %}{{ primary_class }}{% else %}{{ secondary_class }}{% endif %}"
+                  >
+                    {{- block.settings.label_2 | escape -}}
+                  </a>
+                {%- endif -%}
+              </div>
+
+            {%- when 'social_proof' -%}
+              <div class="lx-hero__proof" {{ block.shopify_attributes }}>
+                {%- if block.settings.rating > 0 -%}
+                  {%- render 'lx-rating-stars', rating: block.settings.rating, show_value: true, show_count: false -%}
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <span class="lx-hero__proof-text">{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- if has_video -%}
+  <script src="{{ 'lx-hero-video.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LX – Hero",
+  "tag": "div",
+  "class": "lx-hero-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Mise en page",
+      "default": "overlay",
+      "options": [
+        { "value": "overlay", "label": "Texte sur le média" },
+        { "value": "split", "label": "Média et texte côte à côte" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Média – ordinateur"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "2400 × 1400 px recommandé. Définissez le point focal dans l'admin pour un recadrage parfait."
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Vidéo (optionnelle)",
+      "info": "MP4 hébergé sur Shopify, muet, 10 à 20 s, < 8 Mo. L'image reste affichée pendant le chargement."
+    },
+    {
+      "type": "header",
+      "content": "Média – mobile"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image mobile",
+      "info": "Format portrait 1080 × 1350 px recommandé. Sinon, l'image ordinateur est recadrée."
+    },
+    {
+      "type": "video",
+      "id": "video_mobile",
+      "label": "Vidéo mobile (optionnelle)",
+      "info": "Format portrait, la plus légère possible."
+    },
+    {
+      "type": "checkbox",
+      "id": "video_on_mobile",
+      "label": "Utiliser la vidéo ordinateur sur mobile si aucune vidéo mobile",
+      "info": "Désactivé par défaut pour préserver les forfaits data et la vitesse.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Hauteur"
+    },
+    {
+      "type": "select",
+      "id": "height_desktop",
+      "label": "Hauteur – ordinateur",
+      "default": "lg",
+      "options": [
+        { "value": "sm", "label": "Petite" },
+        { "value": "md", "label": "Moyenne" },
+        { "value": "lg", "label": "Grande" },
+        { "value": "full", "label": "Plein écran" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "height_mobile",
+      "label": "Hauteur – mobile",
+      "default": "lg",
+      "options": [
+        { "value": "adapt", "label": "Adaptée à l'image" },
+        { "value": "sm", "label": "Petite" },
+        { "value": "md", "label": "Moyenne" },
+        { "value": "lg", "label": "Grande" },
+        { "value": "full", "label": "Plein écran" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Contenu"
+    },
+    {
+      "type": "select",
+      "id": "content_x",
+      "label": "Position horizontale – ordinateur",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Gauche" },
+        { "value": "center", "label": "Centre" },
+        { "value": "right", "label": "Droite" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_y",
+      "label": "Position verticale – ordinateur",
+      "default": "middle",
+      "options": [
+        { "value": "top", "label": "Haut" },
+        { "value": "middle", "label": "Milieu" },
+        { "value": "bottom", "label": "Bas" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_x_mobile",
+      "label": "Alignement – mobile",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Gauche" },
+        { "value": "center", "label": "Centre" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_y_mobile",
+      "label": "Position verticale – mobile",
+      "default": "bottom",
+      "options": [
+        { "value": "top", "label": "Haut" },
+        { "value": "middle", "label": "Milieu" },
+        { "value": "bottom", "label": "Bas" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Largeur maximale du texte",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "rem",
+      "default": 58
+    },
+    {
+      "type": "header",
+      "content": "Couleurs – texte sur le média"
+    },
+    {
+      "type": "select",
+      "id": "text_tone",
+      "label": "Couleur du texte",
+      "default": "light",
+      "options": [
+        { "value": "light", "label": "Clair (sur image sombre)" },
+        { "value": "dark", "label": "Foncé (sur image claire)" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Voile sur le média",
+      "info": "Augmentez si le texte manque de contraste.",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Côte à côte"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Position du média – ordinateur",
+      "default": "right",
+      "options": [
+        { "value": "left", "label": "Gauche" },
+        { "value": "right", "label": "Droite" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_order",
+      "label": "Ordre – mobile",
+      "default": "media-first",
+      "options": [
+        { "value": "media-first", "label": "Média puis texte" },
+        { "value": "text-first", "label": "Texte puis média" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "name": "Sur-titre",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Texte", "default": "Nouvelle collection" }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Titre",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Titre",
+          "info": "Mettez un mot en italique pour le faire ressortir.",
+          "default": "Le confort, <em>réinventé</em>."
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading_mobile",
+          "label": "Titre mobile (optionnel)",
+          "info": "Version plus courte affichée uniquement sur mobile."
+        },
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Taille",
+          "default": "h0",
+          "options": [
+            { "value": "h0", "label": "Très grande" },
+            { "value": "h1", "label": "Grande" },
+            { "value": "h2", "label": "Moyenne" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "tag",
+          "label": "Balise SEO",
+          "info": "Un seul H1 par page : choisissez H1 si ce hero est le titre principal de la page d'accueil.",
+          "default": "h1",
+          "options": [
+            { "value": "h1", "label": "H1" },
+            { "value": "h2", "label": "H2" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Sous-titre",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Texte",
+          "default": "<p>Des produits pensés pour durer, livrés chez vous en quelques jours.</p>"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Boutons",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "label_1", "label": "Bouton 1 – texte", "default": "Découvrir" },
+        { "type": "url", "id": "link_1", "label": "Bouton 1 – lien" },
+        {
+          "type": "select",
+          "id": "style_1",
+          "label": "Bouton 1 – style",
+          "default": "primary",
+          "options": [
+            { "value": "primary", "label": "Principal (accent)" },
+            { "value": "secondary", "label": "Secondaire (contour)" }
+          ]
+        },
+        { "type": "text", "id": "label_2", "label": "Bouton 2 – texte" },
+        { "type": "url", "id": "link_2", "label": "Bouton 2 – lien" },
+        {
+          "type": "select",
+          "id": "style_2",
+          "label": "Bouton 2 – style",
+          "default": "secondary",
+          "options": [
+            { "value": "primary", "label": "Principal (accent)" },
+            { "value": "secondary", "label": "Secondaire (contour)" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "social_proof",
+      "name": "Preuve sociale",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Note affichée",
+          "info": "0 = pas d'étoiles. Doit refléter vos avis réels.",
+          "min": 0,
+          "max": 5,
+          "step": 0.1,
+          "default": 4.8
+        },
+        { "type": "text", "id": "text", "label": "Texte", "default": "+2 000 clients satisfaits" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Hero",
+      "blocks": [
+        { "type": "eyebrow" },
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "buttons" },
+        { "type": "social_proof" }
+      ]
+    }
+  ]
+}
+{% endschema %}

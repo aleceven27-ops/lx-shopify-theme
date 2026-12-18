@@ -1,0 +1,208 @@
+/* ==========================================================================
+   LX — Bandeau d'annonce défilant (sections/lx-announcement-marquee.liquid)
+   ========================================================================== */
+
+.lx-marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.lx-marquee--md {
+  font-size: 1.4rem;
+}
+
+.lx-marquee--upper {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.lx-marquee__viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: var(--lx-marquee-py, 10px);
+  /* fondu discret sur les bords */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+
+.lx-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: lx-marquee var(--lx-marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+.lx-marquee--reverse .lx-marquee__track {
+  animation-direction: reverse;
+}
+
+/* Pause : survol, focus clavier sur un lien, ou bouton pause coché */
+.lx-marquee--hover-pause:hover .lx-marquee__track,
+.lx-marquee:focus-within .lx-marquee__track,
+.lx-marquee:has(.lx-marquee__toggle-input:checked) .lx-marquee__track {
+  animation-play-state: paused;
+}
+
+.lx-marquee__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lx-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-inline: 2.4rem;
+  white-space: nowrap;
+}
+
+/* Séparateur décoratif (texte alternatif vide : non lu par les lecteurs d'écran) */
+.lx-marquee__item--sep::after {
+  content: var(--lx-marquee-sep) / '';
+  margin-left: 4.8rem;
+  opacity: 0.6;
+}
+
+.lx-marquee__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.lx-marquee__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+@keyframes lx-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- Bouton pause -------------------------------------------------------- */
+.lx-marquee__toggle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.4rem; /* cible tactile 44px */
+  align-self: stretch;
+  min-height: 3.2rem;
+  border-left: 1px solid rgba(var(--color-foreground), 0.15);
+  cursor: pointer;
+}
+
+.lx-marquee__toggle:has(:focus-visible) {
+  outline: 0.2rem solid currentColor;
+  outline-offset: -0.4rem;
+}
+
+.lx-marquee__toggle-icon {
+  display: grid;
+  grid-area: 1 / 1;
+}
+
+.lx-marquee__toggle-icon--play,
+.lx-marquee__toggle:has(:checked) .lx-marquee__toggle-icon--pause {
+  display: none;
+}
+
+.lx-marquee__toggle:has(:checked) .lx-marquee__toggle-icon--play {
+  display: grid;
+}
+
+/* --- Mode statique (réglage ou préférence système) ----------------------- */
+.lx-marquee--static .lx-marquee__viewport {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.lx-marquee--static .lx-marquee__track {
+  width: 100%;
+  animation: none;
+  justify-content: center;
+}
+
+.lx-marquee--static .lx-marquee__group {
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.4rem;
+}
+
+.lx-marquee--static .lx-marquee__group[aria-hidden='true'],
+.lx-marquee--static .lx-marquee__item--clone {
+  display: none;
+}
+
+/* En statique, le séparateur passe AVANT chaque message sauf le premier
+   (les copies masquées étant placées après les originaux). */
+.lx-marquee--static .lx-marquee__item {
+  padding-inline: 1.2rem;
+}
+
+.lx-marquee--static .lx-marquee__item--sep::after {
+  content: none;
+}
+
+.lx-marquee--static .lx-marquee__item--sep:not(:first-child)::before {
+  content: var(--lx-marquee-sep) / '';
+  margin-right: 2.4rem;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-marquee__viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .lx-marquee__track {
+    width: 100%;
+    animation: none;
+    justify-content: center;
+  }
+
+  .lx-marquee__group {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .lx-marquee__group[aria-hidden='true'],
+  .lx-marquee__item--clone,
+  .lx-marquee__toggle {
+    display: none;
+  }
+
+  .lx-marquee__item {
+    padding-inline: 1.2rem;
+  }
+
+  .lx-marquee__item--sep::after {
+    content: none;
+  }
+
+  .lx-marquee__item--sep:not(:first-child)::before {
+    content: var(--lx-marquee-sep) / '';
+    margin-right: 2.4rem;
+    opacity: 0.6;
+  }
+}

@@ -9,6 +9,7 @@
    1. Conteneurs et rythme vertical
    -------------------------------------------------------------------------- */
 .lx-container {
+  box-sizing: border-box;
   width: 100%;
   max-width: var(--page-width);
   margin-inline: auto;
