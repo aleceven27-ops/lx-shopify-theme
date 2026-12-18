@@ -1,0 +1,284 @@
+/* ==========================================================================
+   LX — Avis clients (sections/lx-reviews.liquid) + navigation carrousel
+   ========================================================================== */
+
+.lx-reviews {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+/* --- Note globale ---------------------------------------------------------- */
+.lx-reviews__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.2rem;
+  margin-top: var(--lx-space-xs);
+}
+
+.lx-reviews__summary-stars .lx-stars__track {
+  --lx-star-size: 2rem;
+}
+
+.lx-reviews__summary-text {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+/* --- Liste ----------------------------------------------------------------- */
+.lx-reviews__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lx-reviews--grid .lx-reviews__list {
+  display: grid;
+  gap: var(--lx-space-md);
+}
+
+@media screen and (min-width: 750px) {
+  .lx-reviews--grid .lx-reviews__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .lx-reviews--grid .lx-reviews__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.lx-reviews--carousel .lx-reviews__list {
+  --lx-scroller-item: 84%;
+  align-items: stretch;
+}
+
+@media screen and (min-width: 750px) {
+  .lx-reviews--carousel .lx-reviews__list {
+    --lx-scroller-item: calc((100% - var(--lx-space-md)) / 2);
+    gap: var(--lx-space-md);
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .lx-reviews--carousel .lx-reviews__list {
+    --lx-scroller-item: calc((100% - var(--lx-space-md) * 2) / 3);
+    /* sur ordinateur, la piste reste dans le conteneur */
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+}
+
+.lx-reviews__list:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.4rem;
+  border-radius: var(--lx-radius);
+}
+
+.lx-reviews__item {
+  display: flex;
+}
+
+/* --- Carte d'avis ---------------------------------------------------------- */
+.lx-review {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--lx-radius);
+  background: rgb(var(--color-background));
+  border: 1px solid rgba(var(--color-foreground), 0.08);
+  box-shadow: var(--lx-shadow-sm);
+}
+
+.lx-review__photo {
+  border-radius: 0;
+}
+
+.lx-review__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-sm);
+  flex: 1;
+  padding: var(--lx-space-lg);
+}
+
+.lx-review__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-review__text {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.45rem;
+  font-style: normal;
+  line-height: 1.6;
+  color: rgba(var(--color-foreground), 0.8);
+}
+
+.lx-review__text p {
+  margin: 0;
+}
+
+.lx-review__author {
+  display: flex;
+  align-items: center;
+  gap: var(--lx-space-sm);
+  margin-top: auto;
+  padding-top: var(--lx-space-sm);
+}
+
+.lx-review__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--lx-accent-soft);
+  color: var(--lx-accent-text);
+  font-weight: 700;
+}
+
+.lx-review__meta {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 1.4rem;
+}
+
+.lx-review__name {
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-review__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--lx-success);
+}
+
+.lx-review__verified .lx-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.lx-review__product {
+  display: flex;
+  align-items: center;
+  gap: var(--lx-space-xs);
+  padding: var(--lx-space-xs);
+  border-radius: var(--lx-radius-sm);
+  background: rgba(var(--color-foreground), 0.04);
+  font-size: 1.3rem;
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+  transition: background-color var(--lx-duration) var(--lx-ease);
+}
+
+.lx-review__product:hover {
+  background: rgba(var(--color-foreground), 0.08);
+}
+
+.lx-review__product img {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--lx-radius-sm);
+  object-fit: cover;
+}
+
+.lx-review__product span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Navigation du carrousel (partagée) ----------------------------------- */
+lx-carousel {
+  display: block;
+}
+
+.lx-carousel__nav {
+  display: flex;
+  justify-content: center;
+  gap: var(--lx-space-xs);
+  margin-top: var(--lx-space-lg);
+}
+
+.lx-carousel--static .lx-carousel__nav {
+  display: none;
+}
+
+.lx-carousel__btn {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  border-radius: 50%;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+  transition:
+    background-color var(--lx-duration) var(--lx-ease),
+    color var(--lx-duration) var(--lx-ease),
+    border-color var(--lx-duration) var(--lx-ease);
+}
+
+.lx-carousel__btn:hover:not(:disabled) {
+  background: rgb(var(--color-foreground));
+  border-color: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+}
+
+.lx-carousel__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Sans JS (ou avant son chargement), les flèches sont inutiles */
+lx-carousel:not(:defined) .lx-carousel__nav {
+  visibility: hidden;
+}
+
+/* --- Widgets Judge.me et transparence ------------------------------------- */
+.lx-reviews__app {
+  margin-top: var(--lx-space-xl);
+}
+
+.lx-reviews__disclosure {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 68rem;
+  margin: var(--lx-space-xl) auto 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  text-align: center;
+  color: rgba(var(--color-foreground), 0.72);
+}
+
+.lx-reviews__disclosure .lx-icon {
+  margin-top: 0.1rem;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.lx-reviews__disclosure a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}

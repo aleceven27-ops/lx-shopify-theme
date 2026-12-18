@@ -1,0 +1,396 @@
+{%- comment -%}
+  ============================================================================
+  LX — Avis clients (compatible Judge.me)
+  ----------------------------------------------------------------------------
+  Deux sources, combinables :
+    1. Blocs « Avis » saisis à la main (témoignages mis en avant).
+    2. Blocs d'application (@app) : ajoutez directement les widgets Judge.me
+       (carrousel, badge « tous les avis », etc.) depuis l'éditeur.
+  Note globale : saisie manuelle, ou lue dans les metafields de boutique
+  Judge.me (shop.metafields.judgeme.*) quand ils existent.
+
+  Pas de données structurées ici : Google n'accepte pas les avis « sur la
+  boutique » affichés par la boutique elle-même. Les étoiles enrichies sont
+  gérées sur la fiche produit (schema Product + metafields reviews.*).
+
+  Obligation légale (art. L111-7-2 C. conso.) : indiquer si les avis font
+  l'objet d'un contrôle et comment → texte « transparence » en bas.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-reviews.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign manual_reviews = section.blocks | where: 'type', 'review'
+
+  # Note globale : Judge.me si demandé et disponible, sinon valeurs saisies
+  assign avg = s.average_rating
+  assign total = s.reviews_count
+  if s.use_judgeme_totals
+    assign jm_rating = shop.metafields.judgeme.all_reviews_rating.value | default: shop.metafields.judgeme.all_reviews_rating
+    assign jm_count = shop.metafields.judgeme.all_reviews_count.value | default: shop.metafields.judgeme.all_reviews_count
+    if jm_rating != blank and jm_count != blank
+      assign avg = jm_rating | times: 1.0
+      assign total = jm_count
+    endif
+  endif
+  assign avg_display = avg | round: 1 | append: '' | replace: '.', ','
+-%}
+
+<section
+  class="lx-section lx-reviews color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }}"
+  {% if s.heading != blank %}
+    aria-labelledby="LxReviewsHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="lx-container">
+    <div class="lx-section-header lx-section-header--center lx-reviews__header">
+      {%- if s.eyebrow != blank -%}
+        <p class="lx-eyebrow">{{ s.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="lx-h2" id="LxReviewsHeading-{{ section.id }}">{{ s.heading }}</h2>
+      {%- endif -%}
+
+      {%- if avg > 0 -%}
+        <div class="lx-reviews__summary">
+          {%- render 'lx-rating-stars', rating: avg, show_count: false, class: 'lx-reviews__summary-stars' -%}
+          <p class="lx-reviews__summary-text">
+            <strong>{{ avg_display }}/5</strong>
+            {%- if total != blank and total != 0 %}
+              · {{ 'lx.reviews.based_on' | t: count: total }}
+            {%- endif -%}
+            {%- if s.source_label != blank %}
+              · <span class="lx-muted">{{ s.source_label | escape }}</span>
+            {%- endif -%}
+          </p>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ---------- Avis saisis à la main ---------- {%- endcomment -%}
+    {%- if manual_reviews.size > 0 -%}
+      <lx-carousel class="lx-reviews__carousel lx-reviews--{{ s.layout }}">
+        <ul
+          class="lx-reviews__list{% if s.layout == 'carousel' %} lx-scroller{% endif %}"
+          role="list"
+          {% if s.layout == 'carousel' %}
+            data-track
+            tabindex="0"
+            aria-label="{{ 'lx.reviews.list_label' | t }}"
+          {% endif %}
+        >
+          {%- for block in manual_reviews -%}
+            {%- assign b = block.settings -%}
+            <li class="lx-reviews__item lx-reveal" {{ block.shopify_attributes }}>
+              <figure class="lx-review color-{{ s.card_color_scheme }}">
+                {%- if b.photo != blank -%}
+                  <div class="lx-review__photo lx-media lx-media--landscape">
+                    {%- render 'lx-image',
+                      image: b.photo,
+                      sizes: '(min-width: 990px) 30vw, 80vw',
+                      widths: '300, 450, 600, 800',
+                      max_width: 800
+                    -%}
+                  </div>
+                {%- endif -%}
+
+                <div class="lx-review__body">
+                  {%- render 'lx-rating-stars', rating: b.rating, show_count: false -%}
+
+                  {%- if b.title != blank -%}
+                    <p class="lx-review__title">{{ b.title | escape }}</p>
+                  {%- endif -%}
+
+                  <blockquote class="lx-review__text">
+                    {{- b.text -}}
+                  </blockquote>
+
+                  <figcaption class="lx-review__author">
+                    <span class="lx-review__avatar" aria-hidden="true">
+                      {{- b.author | slice: 0 | upcase -}}
+                    </span>
+                    <span class="lx-review__meta">
+                      <span class="lx-review__name">
+                        {{- b.author | escape -}}
+                        {%- if b.location != blank %}<span class="lx-muted"> · {{ b.location | escape }}</span>{% endif -%}
+                      </span>
+                      {%- if b.verified -%}
+                        <span class="lx-review__verified">
+                          {%- render 'lx-icon', name: 'check-circle', class: 'lx-icon--sm' -%}
+                          {{- 'lx.reviews.verified' | t -}}
+                        </span>
+                      {%- endif -%}
+                    </span>
+                  </figcaption>
+
+                  {%- if b.product != blank -%}
+                    <a href="{{ b.product.url }}" class="lx-review__product">
+                      {%- if b.product.featured_image -%}
+                        {{
+                          b.product.featured_image
+                          | image_url: width: 96
+                          | image_tag: width: 40, height: 40, loading: 'lazy', alt: ''
+                        }}
+                      {%- endif -%}
+                      <span>{{ b.product.title | escape }}</span>
+                      {%- render 'lx-icon', name: 'chevron-right', class: 'lx-icon--sm' -%}
+                    </a>
+                  {%- endif -%}
+                </div>
+              </figure>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if s.layout == 'carousel' -%}
+          <div class="lx-carousel__nav">
+            <button type="button" class="lx-carousel__btn" data-prev aria-label="{{ 'lx.carousel.previous' | t }}">
+              {%- render 'lx-icon', name: 'chevron-left' -%}
+            </button>
+            <button type="button" class="lx-carousel__btn" data-next aria-label="{{ 'lx.carousel.next' | t }}">
+              {%- render 'lx-icon', name: 'chevron-right' -%}
+            </button>
+          </div>
+        {%- endif -%}
+      </lx-carousel>
+    {%- endif -%}
+
+    {%- comment -%} ---------- Widgets Judge.me (blocs d'application) ---------- {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        <div class="lx-reviews__app">
+          {% render block %}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if s.disclosure_text != blank -%}
+      <p class="lx-reviews__disclosure">
+        {%- render 'lx-icon', name: 'shield', class: 'lx-icon--sm' -%}
+        <span>
+          {{- s.disclosure_text | escape -}}
+          {%- if s.disclosure_link != blank %}
+            <a href="{{ s.disclosure_link }}">{{ 'lx.reviews.learn_more' | t }}</a>
+          {%- endif -%}
+        </span>
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if s.layout == 'carousel' and manual_reviews.size > 0 -%}
+  <script src="{{ 'lx-carousel.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LX – Avis clients",
+  "tag": "div",
+  "class": "lx-reviews-section",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Sur-titre",
+      "default": "Ils nous font confiance"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Titre",
+      "default": "Ce que nos clients en disent"
+    },
+    {
+      "type": "header",
+      "content": "Note globale"
+    },
+    {
+      "type": "range",
+      "id": "average_rating",
+      "label": "Note moyenne",
+      "info": "0 = masquée. Doit correspondre à vos avis réels.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 4.8
+    },
+    {
+      "type": "number",
+      "id": "reviews_count",
+      "label": "Nombre d'avis",
+      "default": 1248
+    },
+    {
+      "type": "checkbox",
+      "id": "use_judgeme_totals",
+      "label": "Utiliser la note et le nombre d'avis Judge.me",
+      "info": "Lit les metafields de boutique Judge.me s'ils existent ; sinon les valeurs ci-dessus sont utilisées.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "source_label",
+      "label": "Source des avis",
+      "default": "Avis Judge.me"
+    },
+    {
+      "type": "header",
+      "content": "Affichage des avis mis en avant"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Disposition",
+      "default": "carousel",
+      "options": [
+        { "value": "carousel", "label": "Carrousel" },
+        { "value": "grid", "label": "Grille" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Transparence (obligation légale)"
+    },
+    {
+      "type": "text",
+      "id": "disclosure_text",
+      "label": "Texte",
+      "info": "Art. L111-7-2 C. conso. : indiquez si les avis sont contrôlés et comment. Adaptez ce texte à votre procédure réelle.",
+      "default": "Avis collectés après achat via Judge.me. Les avis sont publiés sans modification."
+    },
+    {
+      "type": "url",
+      "id": "disclosure_link",
+      "label": "Lien vers la procédure de contrôle"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-2"
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_color_scheme",
+      "label": "Schéma de couleurs des cartes",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "review",
+      "name": "Avis",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Note",
+          "min": 1,
+          "max": 5,
+          "step": 0.5,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Titre de l'avis",
+          "default": "Je recommande à 100 %"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Avis",
+          "default": "<p>Produit conforme à la description, bien emballé et livré rapidement. Le service client a répondu à ma question en quelques heures.</p>"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Prénom (et initiale)",
+          "default": "Camille D."
+        },
+        {
+          "type": "text",
+          "id": "location",
+          "label": "Ville",
+          "default": "Lyon"
+        },
+        {
+          "type": "checkbox",
+          "id": "verified",
+          "label": "Achat vérifié",
+          "info": "À cocher uniquement si l'avis provient d'une commande réelle.",
+          "default": false
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Photo client (optionnelle)"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Produit concerné (optionnel)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Avis clients",
+      "blocks": [
+        { "type": "review" },
+        {
+          "type": "review",
+          "settings": {
+            "title": "Qualité au rendez-vous",
+            "text": "<p>J'avais un doute sur la qualité, mais le produit est vraiment soigné. Je l'utilise tous les jours depuis un mois.</p>",
+            "author": "Thomas R.",
+            "location": "Nantes"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": 4.5,
+            "title": "Très satisfaite",
+            "text": "<p>Livraison un peu plus longue que prévu, mais j'ai été prévenue et le résultat vaut l'attente.</p>",
+            "author": "Inès B.",
+            "location": "Bordeaux"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

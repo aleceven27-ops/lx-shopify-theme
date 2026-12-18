@@ -566,6 +566,16 @@
       "criterion": "Feature",
       "yes": "Yes",
       "no": "No"
+    },
+    "reviews": {
+      "based_on": "{{ count }} reviews",
+      "verified": "Verified purchase",
+      "list_label": "Customer reviews, scroll to see more",
+      "learn_more": "Learn more"
+    },
+    "carousel": {
+      "previous": "Previous",
+      "next": "Next"
     }
   }
 }

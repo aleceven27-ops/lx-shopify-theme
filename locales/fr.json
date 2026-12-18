@@ -578,6 +578,16 @@
       "criterion": "Critère",
       "yes": "Oui",
       "no": "Non"
+    },
+    "reviews": {
+      "based_on": "{{ count }} avis",
+      "verified": "Achat vérifié",
+      "list_label": "Avis clients, faites défiler pour en voir plus",
+      "learn_more": "En savoir plus"
+    },
+    "carousel": {
+      "previous": "Précédent",
+      "next": "Suivant"
     }
   }
 }

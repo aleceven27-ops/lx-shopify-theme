@@ -309,6 +309,137 @@
         "padding_top": 72,
         "padding_bottom": 72
       }
+    },
+    "lx_reviews": {
+      "type": "lx-reviews",
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Je recommande à 100 %",
+            "text": "<p>Produit conforme à la description, bien emballé et livré rapidement. Le service client a répondu à ma question en quelques heures.</p>",
+            "author": "Camille D.",
+            "location": "Lyon",
+            "verified": false
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Qualité au rendez-vous",
+            "text": "<p>J'avais un doute sur la qualité, mais le produit est vraiment soigné. Je l'utilise tous les jours depuis un mois.</p>",
+            "author": "Thomas R.",
+            "location": "Nantes",
+            "verified": false
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "rating": 4.5,
+            "title": "Très satisfaite",
+            "text": "<p>Livraison un peu plus longue que prévu, mais j'ai été prévenue et le résultat vaut l'attente.</p>",
+            "author": "Inès B.",
+            "location": "Bordeaux",
+            "verified": false
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Parfait pour offrir",
+            "text": "<p>Commandé pour un anniversaire, l'emballage était impeccable. Je recommanderai sans hésiter.</p>",
+            "author": "Julien M.",
+            "location": "Lille",
+            "verified": false
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "eyebrow": "Ils nous font confiance",
+        "heading": "Ce que nos clients en disent",
+        "average_rating": 4.8,
+        "reviews_count": 1248,
+        "use_judgeme_totals": true,
+        "source_label": "Avis Judge.me",
+        "layout": "carousel",
+        "disclosure_text": "Avis collectés après achat via Judge.me. Les avis sont publiés sans modification.",
+        "color_scheme": "scheme-2",
+        "card_color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "lx_faq": {
+      "type": "lx-faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "Quels sont les délais de livraison ?",
+            "answer": "<p>Votre commande est préparée sous 24 à 48 h ouvrées, puis livrée en 5 à 9 jours ouvrés. Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Comment suivre ma commande ?",
+            "answer": "<p>Dès l'expédition, vous recevez un e-mail avec votre numéro de suivi. Vous pouvez aussi suivre votre colis depuis votre compte client.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Puis-je retourner un produit ?",
+            "answer": "<p>Oui. Vous disposez de 14 jours après réception pour exercer votre droit de rétractation, sans avoir à vous justifier. Contactez-nous pour obtenir l'adresse de retour.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Le paiement est-il sécurisé ?",
+            "answer": "<p>Oui. Les paiements sont traités par Shopify Payments et PayPal, avec chiffrement SSL et authentification 3D Secure. Nous n'avons jamais accès à vos données bancaires.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "Comment contacter le service client ?",
+            "answer": "<p>Par e-mail ou via notre formulaire de contact. Nous répondons sous 24 h ouvrées, du lundi au vendredi.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "eyebrow": "FAQ",
+        "heading": "Questions fréquentes",
+        "text": "<p>Tout ce qu'il faut savoir avant de commander.</p>",
+        "layout": "split",
+        "exclusive": true,
+        "open_first": false,
+        "enable_schema": true,
+        "contact_text": "Vous ne trouvez pas votre réponse ?",
+        "contact_label": "Contactez-nous",
+        "contact_link": "",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
     }
   },
   "order": [
@@ -316,6 +447,8 @@
     "lx_trust",
     "lx_bestsellers",
     "lx_problem_solution",
-    "lx_comparison"
+    "lx_reviews",
+    "lx_comparison",
+    "lx_faq"
   ]
 }

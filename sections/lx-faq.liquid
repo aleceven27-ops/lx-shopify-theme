@@ -1,0 +1,289 @@
+{%- comment -%}
+  ============================================================================
+  LX — FAQ en accordéon + données structurées FAQPage
+  ----------------------------------------------------------------------------
+  - Accordéon 100 % natif (<details>/<summary>) : accessible au clavier et aux
+    lecteurs d'écran sans aucun JavaScript.
+  - « Une seule question ouverte à la fois » via l'attribut name (accordéon
+    exclusif natif des navigateurs récents ; ailleurs, plusieurs restent
+    ouvertes, ce qui reste parfaitement utilisable).
+  - Ouverture animée en CSS (::details-content) dans les navigateurs qui le
+    supportent ; instantanée ailleurs.
+  - JSON-LD FAQPage généré à partir des blocs (désactivable). Une seule FAQ
+    balisée par page. Note : depuis 2023 Google n'affiche plus d'extraits
+    enrichis FAQ pour les sites e-commerce, mais le balisage reste valide et
+    aide les moteurs (et assistants IA) à comprendre vos réponses.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-faq.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  if s.contact_link != blank
+    assign contact_url = s.contact_link
+  else
+    assign contact_url = routes.root_url | append: '/pages/contact' | replace: '//', '/'
+  endif
+-%}
+
+{%- capture contact_block -%}
+  <div class="lx-faq__contact">
+    {%- render 'lx-icon', name: 'chat' -%}
+    <div class="lx-faq__contact-body">
+      {%- if s.contact_text != blank -%}
+        <p class="lx-faq__contact-text">{{ s.contact_text | escape }}</p>
+      {%- endif -%}
+      <a href="{{ contact_url }}" class="lx-link">
+        {{- s.contact_label | escape -}}
+        {%- render 'lx-icon', name: 'arrow-right', class: 'lx-icon--sm' -%}
+      </a>
+    </div>
+  </div>
+{%- endcapture -%}
+
+<section
+  class="lx-section lx-faq color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }} lx-faq--{{ s.layout }}"
+  {% if s.heading != blank %}
+    aria-labelledby="LxFaqHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="lx-container{% if s.layout == 'stacked' %} lx-container--narrow{% endif %} lx-faq__grid">
+    <div class="lx-faq__intro{% if s.layout == 'stacked' %} lx-section-header lx-section-header--center{% endif %}">
+      {%- if s.eyebrow != blank -%}
+        <p class="lx-eyebrow">{{ s.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="lx-h2" id="LxFaqHeading-{{ section.id }}">{{ s.heading }}</h2>
+      {%- endif -%}
+      {%- if s.text != blank -%}
+        <div class="lx-lead lx-rte">{{ s.text }}</div>
+      {%- endif -%}
+
+    </div>
+
+    <div class="lx-faq__list">
+      {%- for block in section.blocks -%}
+        <details
+          class="lx-faq__item"
+          {% if s.exclusive %}
+            name="lx-faq-{{ section.id }}"
+          {% endif %}
+          {% if s.open_first and forloop.first %}
+            open
+          {% endif %}
+          {{ block.shopify_attributes }}
+        >
+          <summary class="lx-faq__question">
+            <span>{{ block.settings.question | escape }}</span>
+            <span class="lx-faq__icon" aria-hidden="true">
+              {%- render 'lx-icon', name: 'plus', class: 'lx-icon--sm' -%}
+            </span>
+          </summary>
+          <div class="lx-faq__answer lx-rte">
+            {{- block.settings.answer -}}
+          </div>
+        </details>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%}
+      Bloc contact : après les questions sur mobile ; sous le titre (colonne
+      de gauche) sur ordinateur en disposition « split », grâce à la grille CSS.
+    {%- endcomment -%}
+    {%- if s.contact_label != blank -%}
+      <div class="lx-faq__footer">
+        {{ contact_block }}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- comment -%} Données structurées FAQPage {%- endcomment -%}
+{%- if s.enable_schema and section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | strip | json }},
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": {{ block.settings.answer | strip_newlines | json }}
+            }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LX – FAQ",
+  "tag": "div",
+  "class": "lx-faq-section",
+  "max_blocks": 30,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Sur-titre",
+      "default": "FAQ"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Titre",
+      "default": "Questions fréquentes"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Introduction",
+      "default": "<p>Tout ce qu'il faut savoir avant de commander.</p>"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Disposition",
+      "default": "split",
+      "options": [
+        { "value": "split", "label": "Titre à gauche, questions à droite" },
+        { "value": "stacked", "label": "Centrée, une colonne" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "exclusive",
+      "label": "Une seule réponse ouverte à la fois",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Ouvrir la première question",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_schema",
+      "label": "Générer les données structurées FAQPage",
+      "info": "À activer sur une seule FAQ par page.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Contact"
+    },
+    {
+      "type": "text",
+      "id": "contact_text",
+      "label": "Texte",
+      "default": "Vous ne trouvez pas votre réponse ?"
+    },
+    {
+      "type": "text",
+      "id": "contact_label",
+      "label": "Bouton – texte",
+      "default": "Contactez-nous"
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Bouton – lien",
+      "info": "Par défaut : /pages/contact"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Quels sont les délais de livraison ?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Réponse",
+          "default": "<p>Votre commande est préparée sous 24 à 48 h ouvrées, puis livrée en 5 à 9 jours ouvrés. Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – FAQ",
+      "blocks": [
+        { "type": "question" },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Comment suivre ma commande ?",
+            "answer": "<p>Dès l'expédition, vous recevez un e-mail avec votre numéro de suivi. Vous pouvez aussi suivre votre colis depuis votre compte client.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Puis-je retourner un produit ?",
+            "answer": "<p>Oui. Vous disposez de 14 jours après réception pour exercer votre droit de rétractation, sans avoir à vous justifier. Contactez-nous pour obtenir l'adresse de retour.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Le paiement est-il sécurisé ?",
+            "answer": "<p>Oui. Les paiements sont traités par Shopify Payments et PayPal, avec chiffrement SSL et authentification 3D Secure. Nous n'avons jamais accès à vos données bancaires.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Comment contacter le service client ?",
+            "answer": "<p>Par e-mail ou via notre formulaire de contact. Nous répondons sous 24 h ouvrées, du lundi au vendredi.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

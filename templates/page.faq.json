@@ -1,0 +1,77 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "padding_top": 36,
+        "padding_bottom": 0
+      }
+    },
+    "faq": {
+      "type": "lx-faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "Quels sont les délais de livraison ?",
+            "answer": "<p>Votre commande est préparée sous 24 à 48 h ouvrées, puis livrée en 5 à 9 jours ouvrés. Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Comment suivre ma commande ?",
+            "answer": "<p>Dès l'expédition, vous recevez un e-mail avec votre numéro de suivi. Vous pouvez aussi suivre votre colis depuis votre compte client.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Puis-je retourner un produit ?",
+            "answer": "<p>Oui. Vous disposez de 14 jours après réception pour exercer votre droit de rétractation, sans avoir à vous justifier. Contactez-nous pour obtenir l'adresse de retour.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Le paiement est-il sécurisé ?",
+            "answer": "<p>Oui. Les paiements sont traités par Shopify Payments et PayPal, avec chiffrement SSL et authentification 3D Secure. Nous n'avons jamais accès à vos données bancaires.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "Comment contacter le service client ?",
+            "answer": "<p>Par e-mail ou via notre formulaire de contact. Nous répondons sous 24 h ouvrées, du lundi au vendredi.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "eyebrow": "FAQ",
+        "heading": "Questions fréquentes",
+        "text": "<p>Tout ce qu'il faut savoir avant de commander.</p>",
+        "layout": "stacked",
+        "exclusive": true,
+        "open_first": false,
+        "enable_schema": true,
+        "contact_text": "Vous ne trouvez pas votre réponse ?",
+        "contact_label": "Contactez-nous",
+        "contact_link": "",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    }
+  },
+  "order": [
+    "main",
+    "faq"
+  ]
+}

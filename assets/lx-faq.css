@@ -1,0 +1,181 @@
+/* ==========================================================================
+   LX — FAQ en accordéon (sections/lx-faq.liquid)
+   ========================================================================== */
+
+.lx-faq {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+.lx-faq__grid {
+  display: grid;
+  gap: var(--lx-space-xl);
+}
+
+.lx-faq__intro {
+  display: grid;
+  gap: var(--lx-space-sm);
+  align-content: start;
+}
+
+.lx-faq--stacked .lx-faq__intro {
+  margin-bottom: 0;
+}
+
+@media screen and (min-width: 990px) {
+  .lx-faq--split .lx-faq__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--lx-space-lg) var(--lx-space-3xl);
+  }
+
+  .lx-faq--split .lx-faq__intro {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .lx-faq--split .lx-faq__list {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .lx-faq--split .lx-faq__footer {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    justify-content: flex-start;
+  }
+}
+
+/* --- Liste ----------------------------------------------------------------- */
+.lx-faq__list {
+  border-top: 1px solid rgba(var(--color-foreground), 0.12);
+}
+
+.lx-faq__item {
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+}
+
+.lx-faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lx-space-md);
+  min-height: 4.8rem;
+  padding: var(--lx-space-md) 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--lx-duration) var(--lx-ease);
+}
+
+/* Masque le triangle natif */
+.lx-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.lx-faq__question:hover {
+  color: var(--lx-accent-text);
+}
+
+.lx-faq__question:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.2rem;
+  border-radius: var(--lx-radius-sm);
+  box-shadow: none;
+}
+
+.lx-faq__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background: rgba(var(--color-foreground), 0.06);
+  transition:
+    transform var(--lx-duration) var(--lx-ease),
+    background-color var(--lx-duration) var(--lx-ease),
+    color var(--lx-duration) var(--lx-ease);
+}
+
+.lx-faq__item[open] .lx-faq__icon {
+  transform: rotate(45deg);
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+}
+
+.lx-faq__answer {
+  padding: 0 calc(3.2rem + var(--lx-space-md)) var(--lx-space-lg) 0;
+  font-size: 1.5rem;
+  line-height: 1.65;
+  color: rgba(var(--color-foreground), 0.78);
+}
+
+/* --- Ouverture animée (amélioration progressive) --------------------------- */
+@supports selector(::details-content) {
+  .lx-faq {
+    interpolate-size: allow-keywords;
+  }
+
+  .lx-motion .lx-faq__item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size var(--lx-duration-slow) var(--lx-ease),
+      content-visibility var(--lx-duration-slow) allow-discrete;
+  }
+
+  .lx-motion .lx-faq__item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* --- Bloc contact --------------------------------------------------------- */
+.lx-faq__contact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lx-space-sm);
+  margin-top: var(--lx-space-md);
+  padding: var(--lx-space-md) var(--lx-space-lg);
+  border-radius: var(--lx-radius);
+  background: rgba(var(--color-foreground), 0.04);
+}
+
+.lx-faq__contact > .lx-icon {
+  color: var(--lx-accent-text);
+}
+
+.lx-faq__contact-body {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lx-faq__contact-text {
+  margin: 0;
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.78);
+}
+
+.lx-faq__footer {
+  display: flex;
+  justify-content: center;
+}
+
+.lx-faq__footer .lx-faq__contact {
+  margin-top: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .lx-faq__answer {
+    padding-right: 0;
+  }
+
+  .lx-faq__question {
+    font-size: 1.5rem;
+  }
+}
