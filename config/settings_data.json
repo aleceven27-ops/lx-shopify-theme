@@ -2,7 +2,7 @@
   "current": "Dawn",
   "presets": {
     "Dawn": {
-      "logo_width": 90,
+      "logo_width": 120,
       "customer_account_menu": "customer-account-main-menu",
       "color_schemes": {
         "scheme-1": {
@@ -194,7 +194,9 @@
       "lx_free_shipping_threshold": 65,
       "lx_shipping_price": "7.99",
       "lx_delivery_default": "7-10",
-      "lx_cart_upsell_product": "masque-de-sommeil-satin"
+      "lx_cart_upsell_product": "masque-de-sommeil-satin",
+      "logo": "shopify://shop_images/nuqa-logo.png",
+      "favicon": "shopify://shop_images/nuqa-favicon.png"
     }
   }
 }

@@ -6,7 +6,7 @@
         "eyebrow": {
           "type": "eyebrow",
           "settings": {
-            "text": "Sommeil & bien-être"
+            "text": "Nuqa · Sommeil & bien-être"
           }
         },
         "heading": {
@@ -213,7 +213,7 @@
         "eyebrow": "Le bon soutien",
         "problem_heading": "Vous vous réveillez avec la nuque raide ?",
         "problem_text": "",
-        "solution_heading": "Un oreiller pensé pour votre nuque",
+        "solution_heading": "Nuqa, l'oreiller pensé pour votre nuque",
         "solution_text": "<p>Sa forme en vague à deux hauteurs accompagne la courbe naturelle du cou, sur le dos comme sur le côté.</p>",
         "list_style": "icons",
         "button_label": "Je découvre l'oreiller",
@@ -299,9 +299,9 @@
       ],
       "settings": {
         "eyebrow": "La différence",
-        "heading": "Pourquoi un oreiller ergonomique ?",
+        "heading": "Pourquoi choisir Nuqa ?",
         "text": "",
-        "brand_name": "",
+        "brand_name": "Nuqa",
         "others_label": "Oreiller classique",
         "button_label": "Je l'essaie",
         "button_link": "shopify://products/oreiller-cervical-ergonomique",
