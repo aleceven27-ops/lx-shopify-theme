@@ -1,0 +1,81 @@
+/* ==========================================================================
+   LX — Grille de produits (best-sellers, produits complémentaires)
+   ========================================================================== */
+
+.lx-grid-section {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+.lx-grid {
+  display: grid;
+  gap: var(--lx-space-xl) var(--lx-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lx-grid--m1 { grid-template-columns: minmax(0, 1fr); }
+.lx-grid--m2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Carrousel mobile : on laisse dépasser la carte suivante pour inviter au swipe */
+.lx-grid--carousel.lx-grid--m1 { --lx-scroller-item: 80%; }
+.lx-grid--carousel.lx-grid--m2 { --lx-scroller-item: 44%; }
+
+@media screen and (max-width: 749px) {
+  .lx-grid--carousel {
+    grid-template-columns: none;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .lx-grid,
+  .lx-grid--carousel {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lx-space-2xl) var(--lx-space-lg);
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .lx-grid--d2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lx-grid--d3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lx-grid--d4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lx-grid--d5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.lx-grid__item {
+  min-width: 0;
+}
+
+/* --- Lien « Voir tout » ----------------------------------------------------- */
+.lx-grid__view-all--top {
+  display: none;
+  white-space: nowrap;
+}
+
+.lx-grid__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--lx-space-2xl);
+}
+
+@media screen and (min-width: 750px) {
+  .lx-grid__view-all--top {
+    display: inline-flex;
+  }
+
+  .lx-grid__footer--mobile-only {
+    display: none;
+  }
+}
+
+/* En mobile, l'en-tête « ligne » repasse en colonne */
+@media screen and (max-width: 749px) {
+  .lx-section-header--row {
+    grid-template-columns: 1fr;
+  }
+}

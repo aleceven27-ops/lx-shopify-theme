@@ -557,6 +557,15 @@
     },
     "hero": {
       "pause_video": "Pause video"
+    },
+    "grid": {
+      "placeholder_title": "Product title"
+    },
+    "comparison": {
+      "caption": "Comparison between {{ brand }} and {{ others }}",
+      "criterion": "Feature",
+      "yes": "Yes",
+      "no": "No"
     }
   }
 }

@@ -1,0 +1,302 @@
+{%- comment -%}
+  ============================================================================
+  LX — Comparatif « Nous vs les autres »
+  ----------------------------------------------------------------------------
+  Vrai <table> accessible : légende, en-têtes de colonnes et de lignes (scope),
+  icônes doublées d'un texte « Oui / Non » pour les lecteurs d'écran.
+  La colonne de la marque est mise en avant avec la couleur d'accent.
+  Sur mobile : 3 colonnes compactes, sans défilement horizontal.
+
+  Rappel légal : en France, la publicité comparative doit être objective et
+  vérifiable (art. L122-1 C. conso.). Restez sur des critères factuels.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-comparison.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign brand_name = s.brand_name | default: shop.name
+-%}
+
+<section
+  class="lx-section lx-compare color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }}"
+  {% if s.heading != blank %}
+    aria-labelledby="LxCompareHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="lx-container lx-container--narrow">
+    {%- if s.heading != blank or s.eyebrow != blank or s.text != blank -%}
+      <div class="lx-section-header lx-section-header--center">
+        {%- if s.eyebrow != blank -%}
+          <p class="lx-eyebrow">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="lx-h2" id="LxCompareHeading-{{ section.id }}">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <div class="lx-lead lx-rte">{{ s.text }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="lx-compare__wrap color-{{ s.table_color_scheme }} lx-reveal">
+      <table class="lx-compare__table">
+        <caption class="lx-sr-only">
+          {{- 'lx.comparison.caption' | t: brand: brand_name, others: s.others_label -}}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="lx-compare__corner">
+              <span class="lx-sr-only">{{ 'lx.comparison.criterion' | t }}</span>
+            </th>
+            <th scope="col" class="lx-compare__head lx-compare__head--us">
+              {%- if s.brand_logo != blank -%}
+                {{
+                  s.brand_logo
+                  | image_url: width: 240
+                  | image_tag:
+                    class: 'lx-compare__logo',
+                    loading: 'lazy',
+                    alt: brand_name,
+                    widths: '120, 240',
+                    sizes: '120px'
+                }}
+              {%- else -%}
+                {{ brand_name | escape }}
+              {%- endif -%}
+            </th>
+            <th scope="col" class="lx-compare__head lx-compare__head--them">
+              {{- s.others_label | escape -}}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <tr class="lx-compare__row" {{ block.shopify_attributes }}>
+              <th scope="row" class="lx-compare__feature">{{ b.feature | escape }}</th>
+
+              {%- comment -%} Colonne « Nous » {%- endcomment -%}
+              <td class="lx-compare__cell lx-compare__cell--us">
+                {%- case b.us -%}
+                  {%- when 'yes' -%}
+                    <span class="lx-compare__mark lx-compare__mark--yes">{% render 'lx-icon', name: 'check', class: 'lx-icon--sm' %}</span>
+                    <span class="lx-sr-only">{{ 'lx.comparison.yes' | t }}</span>
+                  {%- when 'no' -%}
+                    <span class="lx-compare__mark lx-compare__mark--no">{% render 'lx-icon', name: 'cross', class: 'lx-icon--sm' %}</span>
+                    <span class="lx-sr-only">{{ 'lx.comparison.no' | t }}</span>
+                  {%- else -%}
+                    <span class="lx-compare__text">{{ b.us_text | escape }}</span>
+                {%- endcase -%}
+              </td>
+
+              {%- comment -%} Colonne « Les autres » {%- endcomment -%}
+              <td class="lx-compare__cell lx-compare__cell--them">
+                {%- case b.them -%}
+                  {%- when 'yes' -%}
+                    <span class="lx-compare__mark lx-compare__mark--yes-muted">{% render 'lx-icon', name: 'check', class: 'lx-icon--sm' %}</span>
+                    <span class="lx-sr-only">{{ 'lx.comparison.yes' | t }}</span>
+                  {%- when 'no' -%}
+                    <span class="lx-compare__mark lx-compare__mark--no">{% render 'lx-icon', name: 'cross', class: 'lx-icon--sm' %}</span>
+                    <span class="lx-sr-only">{{ 'lx.comparison.no' | t }}</span>
+                  {%- else -%}
+                    <span class="lx-compare__text lx-muted">{{ b.them_text | escape }}</span>
+                {%- endcase -%}
+              </td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+
+    {%- if s.button_label != blank or s.footnote != blank -%}
+      <div class="lx-compare__footer">
+        {%- if s.button_label != blank -%}
+          <a
+            {% if s.button_link != blank %}
+              href="{{ s.button_link }}"
+            {% else %}
+              role="link" aria-disabled="true"
+            {% endif %}
+            class="lx-btn"
+          >
+            {{- s.button_label | escape -}}
+          </a>
+        {%- endif -%}
+        {%- if s.footnote != blank -%}
+          <p class="lx-compare__footnote">{{ s.footnote | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "LX – Comparatif",
+  "tag": "div",
+  "class": "lx-compare-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Sur-titre",
+      "default": "La différence"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Titre",
+      "default": "Pourquoi nous choisir ?"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Introduction"
+    },
+    {
+      "type": "header",
+      "content": "Colonnes"
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Nom de votre marque",
+      "info": "Par défaut : le nom de la boutique."
+    },
+    {
+      "type": "image_picker",
+      "id": "brand_logo",
+      "label": "Logo (remplace le nom)",
+      "info": "Version claire si la colonne est sur fond accent foncé."
+    },
+    {
+      "type": "text",
+      "id": "others_label",
+      "label": "Libellé des concurrents",
+      "default": "Les autres"
+    },
+    {
+      "type": "header",
+      "content": "Bas de section"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Bouton – texte",
+      "default": "J'en profite"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Bouton – lien"
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "Note de bas de tableau",
+      "info": "La publicité comparative doit être objective et vérifiable (art. L122-1 C. conso.). Précisez la base de comparaison si besoin.",
+      "default": "Comparaison réalisée avec des produits similaires vendus en ligne."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-2"
+    },
+    {
+      "type": "color_scheme",
+      "id": "table_color_scheme",
+      "label": "Schéma de couleurs du tableau",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Ligne",
+      "settings": [
+        {
+          "type": "text",
+          "id": "feature",
+          "label": "Critère",
+          "default": "Livraison offerte"
+        },
+        {
+          "type": "select",
+          "id": "us",
+          "label": "Nous",
+          "default": "yes",
+          "options": [
+            { "value": "yes", "label": "✓ Oui" },
+            { "value": "no", "label": "✕ Non" },
+            { "value": "text", "label": "Texte libre" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "us_text",
+          "label": "Nous – texte libre",
+          "info": "Utilisé si « Texte libre » est choisi. Ex. « 14 jours »."
+        },
+        {
+          "type": "select",
+          "id": "them",
+          "label": "Les autres",
+          "default": "no",
+          "options": [
+            { "value": "yes", "label": "✓ Oui" },
+            { "value": "no", "label": "✕ Non" },
+            { "value": "text", "label": "Texte libre" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "them_text",
+          "label": "Les autres – texte libre"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Comparatif",
+      "blocks": [
+        { "type": "row", "settings": { "feature": "Livraison offerte dès 50 €", "us": "yes", "them": "no" } },
+        { "type": "row", "settings": { "feature": "Retours", "us": "text", "us_text": "14 jours", "them": "text", "them_text": "Payants" } },
+        { "type": "row", "settings": { "feature": "Contrôle qualité avant envoi", "us": "yes", "them": "no" } },
+        { "type": "row", "settings": { "feature": "Paiement sécurisé", "us": "yes", "them": "yes" } },
+        { "type": "row", "settings": { "feature": "SAV en français", "us": "yes", "them": "no" } },
+        { "type": "row", "settings": { "feature": "Suivi de commande", "us": "yes", "them": "no" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,33 +1,5 @@
 {
   "sections": {
-    "featured_collection": {
-      "type": "featured-collection",
-      "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
-      }
-    },
     "lx_hero": {
       "type": "lx-hero",
       "blocks": {
@@ -153,11 +125,197 @@
         "padding_top": 28,
         "padding_bottom": 28
       }
+    },
+    "lx_bestsellers": {
+      "type": "lx-bestsellers",
+      "settings": {
+        "eyebrow": "Les plus aimés",
+        "heading": "Nos best-sellers",
+        "text": "",
+        "header_alignment": "left",
+        "collection": "all",
+        "products_to_show": 8,
+        "view_all_label": "Voir tout",
+        "view_all_link": "",
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "mobile_carousel": true,
+        "image_ratio": "portrait",
+        "show_secondary_image": true,
+        "show_rating": true,
+        "show_quick_add": true,
+        "show_vendor": false,
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "lx_problem_solution": {
+      "type": "lx-problem-solution",
+      "blocks": {
+        "p1": {
+          "type": "pain",
+          "settings": {
+            "text": "Des produits fragiles qui s'abîment vite"
+          }
+        },
+        "p2": {
+          "type": "pain",
+          "settings": {
+            "text": "Des résultats décevants malgré le prix"
+          }
+        },
+        "p3": {
+          "type": "pain",
+          "settings": {
+            "text": "Un service client injoignable"
+          }
+        },
+        "b1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Conçu pour durer",
+            "text": "Matériaux sélectionnés et contrôlés avant expédition."
+          }
+        },
+        "b2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Des résultats visibles",
+            "text": "Pensé pour un effet concret dès les premiers jours."
+          }
+        },
+        "b3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "title": "Une équipe à votre écoute",
+            "text": "Réponse sous 24 h ouvrées, par e-mail ou chat."
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "settings": {
+        "image_position": "left",
+        "image_ratio": "portrait",
+        "badge_value": "",
+        "badge_label": "",
+        "eyebrow": "Pourquoi nous ?",
+        "problem_heading": "Marre des produits qui ne tiennent pas leurs promesses ?",
+        "problem_text": "",
+        "solution_heading": "Une solution simple, testée et approuvée",
+        "solution_text": "<p>Conçu pour répondre à ces problèmes du quotidien, sans compromis sur la qualité.</p>",
+        "list_style": "icons",
+        "button_label": "Je découvre",
+        "button_link": "shopify://collections/all",
+        "button_note": "Livraison offerte · Retours sous 14 jours",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "lx_comparison": {
+      "type": "lx-comparison",
+      "blocks": {
+        "r1": {
+          "type": "row",
+          "settings": {
+            "feature": "Livraison offerte dès 50 €",
+            "us": "yes",
+            "us_text": "",
+            "them": "no",
+            "them_text": ""
+          }
+        },
+        "r2": {
+          "type": "row",
+          "settings": {
+            "feature": "Retours",
+            "us": "text",
+            "us_text": "14 jours",
+            "them": "text",
+            "them_text": "Payants"
+          }
+        },
+        "r3": {
+          "type": "row",
+          "settings": {
+            "feature": "Contrôle qualité avant envoi",
+            "us": "yes",
+            "us_text": "",
+            "them": "no",
+            "them_text": ""
+          }
+        },
+        "r4": {
+          "type": "row",
+          "settings": {
+            "feature": "Paiement sécurisé",
+            "us": "yes",
+            "us_text": "",
+            "them": "yes",
+            "them_text": ""
+          }
+        },
+        "r5": {
+          "type": "row",
+          "settings": {
+            "feature": "SAV en français",
+            "us": "yes",
+            "us_text": "",
+            "them": "no",
+            "them_text": ""
+          }
+        },
+        "r6": {
+          "type": "row",
+          "settings": {
+            "feature": "Suivi de commande",
+            "us": "yes",
+            "us_text": "",
+            "them": "no",
+            "them_text": ""
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ],
+      "settings": {
+        "eyebrow": "La différence",
+        "heading": "Pourquoi nous choisir ?",
+        "text": "",
+        "brand_name": "",
+        "others_label": "Les autres",
+        "button_label": "J'en profite",
+        "button_link": "shopify://collections/all",
+        "footnote": "Comparaison réalisée avec des produits similaires vendus en ligne.",
+        "color_scheme": "scheme-2",
+        "table_color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
     }
   },
   "order": [
     "lx_hero",
     "lx_trust",
-    "featured_collection"
+    "lx_bestsellers",
+    "lx_problem_solution",
+    "lx_comparison"
   ]
 }

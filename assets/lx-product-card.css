@@ -125,3 +125,17 @@
 .lx-card__form {
   margin: 0;
 }
+
+/* Bouton d'ajout rapide : toujours sur une ligne, même sur cartes étroites */
+.lx-card .lx-btn--sm {
+  padding-inline: 1rem;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 749px) {
+  .lx-card .lx-btn--sm {
+    min-height: 4.4rem;
+    font-size: 1.3rem;
+    letter-spacing: 0;
+  }
+}

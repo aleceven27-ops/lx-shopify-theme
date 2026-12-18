@@ -569,6 +569,15 @@
     },
     "hero": {
       "pause_video": "Mettre la vidéo en pause"
+    },
+    "grid": {
+      "placeholder_title": "Nom du produit"
+    },
+    "comparison": {
+      "caption": "Comparatif entre {{ brand }} et {{ others }}",
+      "criterion": "Critère",
+      "yes": "Oui",
+      "no": "Non"
     }
   }
 }

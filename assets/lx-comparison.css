@@ -1,0 +1,181 @@
+/* ==========================================================================
+   LX — Comparatif « Nous vs les autres » (sections/lx-comparison.liquid)
+   ========================================================================== */
+
+.lx-compare {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+.lx-compare__wrap {
+  padding: var(--lx-space-md) var(--lx-space-sm) var(--lx-space-sm);
+  border-radius: var(--lx-radius-lg);
+  background: rgb(var(--color-background));
+  box-shadow: var(--lx-shadow-sm);
+  border: 1px solid rgba(var(--color-foreground), 0.08);
+}
+
+.lx-compare__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 1.4rem;
+}
+
+.lx-compare__corner,
+.lx-compare__feature {
+  width: 46%;
+}
+
+.lx-compare__head,
+.lx-compare__cell {
+  width: 27%;
+  text-align: center;
+}
+
+.lx-compare__table th,
+.lx-compare__table td {
+  padding: 1.4rem 0.8rem;
+  vertical-align: middle;
+}
+
+/* --- En-têtes ---------------------------------------------------------------- */
+.lx-compare__head {
+  padding-block: 1.8rem 1.4rem !important;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-compare__head--them {
+  color: rgba(var(--color-foreground), 0.7);
+  font-weight: 600;
+}
+
+.lx-compare__logo {
+  display: block;
+  max-width: 100%;
+  max-height: 3.2rem;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+/* --- Lignes ------------------------------------------------------------------ */
+.lx-compare__feature {
+  text-align: left;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-compare__row th,
+.lx-compare__row td {
+  border-top: 1px solid rgba(var(--color-foreground), 0.08);
+}
+
+.lx-compare__row .lx-compare__cell--us {
+  border-top-color: rgba(var(--lx-on-accent-rgb), 0.16);
+}
+
+/* --- Colonne « Nous » mise en avant ----------------------------------------- */
+.lx-compare__head--us,
+.lx-compare__cell--us {
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+}
+
+.lx-compare__head--us {
+  border-radius: var(--lx-radius) var(--lx-radius) 0 0;
+}
+
+.lx-compare__row:last-child .lx-compare__cell--us {
+  border-radius: 0 0 var(--lx-radius) var(--lx-radius);
+}
+
+.lx-compare__cell--us .lx-compare__text {
+  font-weight: 700;
+}
+
+/* --- Pastilles ✓ / ✕ --------------------------------------------------------- */
+.lx-compare__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+}
+
+.lx-compare__mark .lx-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  stroke-width: 2.2;
+}
+
+.lx-compare__cell--us .lx-compare__mark--yes {
+  background: var(--lx-on-accent);
+  color: var(--lx-accent);
+}
+
+.lx-compare__cell--us .lx-compare__mark--no {
+  background: rgba(var(--lx-on-accent-rgb), 0.2);
+  color: var(--lx-on-accent);
+}
+
+.lx-compare__mark--yes-muted {
+  background: rgba(var(--color-foreground), 0.08);
+  color: rgb(var(--color-foreground));
+}
+
+.lx-compare__cell--them .lx-compare__mark--no {
+  background: rgba(179, 38, 30, 0.1);
+  color: var(--lx-danger);
+}
+
+/* --- Pied ------------------------------------------------------------------- */
+.lx-compare__footer {
+  display: grid;
+  justify-items: center;
+  gap: var(--lx-space-sm);
+  margin-top: var(--lx-space-xl);
+  text-align: center;
+}
+
+.lx-compare__footnote {
+  margin: 0;
+  font-size: 1.2rem;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+/* --- Mobile : plus compact ------------------------------------------------ */
+@media screen and (max-width: 749px) {
+  .lx-compare__wrap {
+    padding: var(--lx-space-xs) 0.4rem 0.4rem;
+  }
+
+  .lx-compare__table {
+    font-size: 1.3rem;
+  }
+
+  .lx-compare__table th,
+  .lx-compare__table td {
+    padding: 1.2rem 0.6rem;
+  }
+
+  .lx-compare__corner,
+  .lx-compare__feature {
+    width: 44%;
+  }
+
+  .lx-compare__head,
+  .lx-compare__cell {
+    width: 28%;
+  }
+
+  .lx-compare__head {
+    font-size: 1.25rem;
+  }
+}

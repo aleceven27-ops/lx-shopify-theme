@@ -1,0 +1,304 @@
+{%- comment -%}
+  ============================================================================
+  LX — Grille best-sellers
+  ----------------------------------------------------------------------------
+  Liée à une collection (astuce : triez-la par « Meilleures ventes » dans
+  l'admin) ou à une sélection manuelle de produits.
+  - Desktop : grille 2 à 5 colonnes.
+  - Mobile : grille 1–2 colonnes ou carrousel scroll-snap (sans JS).
+  - Ajout rapide via le <product-form> de Dawn → ouvre le tiroir panier.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-product-card.css' | asset_url | stylesheet_tag }}
+{{ 'lx-product-grid.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign limit = s.products_to_show
+
+  if s.products != blank
+    assign products = s.products
+    assign source_url = s.view_all_link
+  elsif s.collection != blank
+    assign products = s.collection.products
+    assign source_url = s.view_all_link | default: s.collection.url
+  else
+    assign products = null
+    assign source_url = s.view_all_link
+  endif
+
+  # Largeur des images selon les colonnes (attribut sizes précis = moins d'octets)
+  assign desktop_vw = 100 | divided_by: s.columns_desktop
+  if s.columns_mobile == '1'
+    assign mobile_vw = 85
+  else
+    assign mobile_vw = 50
+  endif
+  if s.mobile_carousel
+    assign mobile_vw = mobile_vw | times: 0.9 | round
+  endif
+  capture sizes
+    echo '(min-width: 990px) ' | append: desktop_vw | append: 'vw, (min-width: 750px) 33vw, ' | append: mobile_vw | append: 'vw'
+  endcapture
+-%}
+
+<section
+  class="lx-section lx-grid-section color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }}"
+  {% if s.heading != blank %}
+    aria-labelledby="LxGridHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="lx-container">
+    {%- if s.heading != blank or s.eyebrow != blank or s.text != blank -%}
+      <div class="lx-section-header{% if s.header_alignment == 'center' %} lx-section-header--center{% elsif source_url != blank and s.view_all_label != blank %} lx-section-header--row{% endif %}">
+        <div class="lx-section-header__main">
+          {%- if s.eyebrow != blank -%}
+            <p class="lx-eyebrow">{{ s.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if s.heading != blank -%}
+            <h2 class="lx-h2" id="LxGridHeading-{{ section.id }}">{{ s.heading }}</h2>
+          {%- endif -%}
+          {%- if s.text != blank -%}
+            <div class="lx-lead lx-rte">{{ s.text }}</div>
+          {%- endif -%}
+        </div>
+        {%- if s.header_alignment != 'center' and source_url != blank and s.view_all_label != blank -%}
+          <a href="{{ source_url }}" class="lx-link lx-grid__view-all lx-grid__view-all--top">
+            {{- s.view_all_label | escape -}}
+            {%- render 'lx-icon', name: 'arrow-right', class: 'lx-icon--sm' -%}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <ul
+      class="lx-grid lx-grid--d{{ s.columns_desktop }} lx-grid--m{{ s.columns_mobile }}{% if s.mobile_carousel %} lx-grid--carousel lx-scroller{% endif %}"
+      role="list"
+    >
+      {%- if products != null -%}
+        {%- for product in products limit: limit -%}
+          <li class="lx-grid__item lx-reveal">
+            {%- render 'lx-product-card',
+              product: product,
+              section_id: section.id,
+              sizes: sizes,
+              ratio: s.image_ratio,
+              show_secondary_image: s.show_secondary_image,
+              show_rating: s.show_rating,
+              show_quick_add: s.show_quick_add,
+              show_vendor: s.show_vendor
+            -%}
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- comment -%} Aperçu dans l'éditeur tant qu'aucune collection n'est choisie {%- endcomment -%}
+        {%- for i in (1..limit) -%}
+          <li class="lx-grid__item">
+            <div class="lx-card">
+              <div class="lx-card__media lx-media lx-media--{{ s.image_ratio }}">
+                {%- capture placeholder -%}product-apparel-{{ i | modulo: 4 | plus: 1 }}{%- endcapture -%}
+                {{ placeholder | placeholder_svg_tag: 'lx-placeholder' }}
+              </div>
+              <div class="lx-card__body">
+                <h3 class="lx-card__title">{{ 'lx.grid.placeholder_title' | t }}</h3>
+                <div class="lx-price"><span class="lx-price__current">{{ 1999 | money }}</span></div>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+
+    {%- if source_url != blank and s.view_all_label != blank -%}
+      <div class="lx-grid__footer{% if s.header_alignment != 'center' %} lx-grid__footer--mobile-only{% endif %}">
+        <a href="{{ source_url }}" class="lx-btn lx-btn--secondary">
+          {{- s.view_all_label | escape -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if s.show_quick_add -%}
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LX – Best-sellers",
+  "tag": "div",
+  "class": "lx-bestsellers-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Sur-titre",
+      "default": "Les plus aimés"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Titre",
+      "default": "Nos best-sellers"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Introduction"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Alignement de l'en-tête",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Gauche (lien « Voir tout » à droite)" },
+        { "value": "center", "label": "Centré (bouton sous la grille)" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Produits"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Astuce : triez la collection par « Meilleures ventes » dans l'admin."
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Ou sélection manuelle (prioritaire)",
+      "limit": 12
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Nombre de produits",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "Texte du lien « Voir tout »",
+      "default": "Voir tout"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "Lien « Voir tout »",
+      "info": "Par défaut : la collection choisie."
+    },
+    {
+      "type": "header",
+      "content": "Grille"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Colonnes – ordinateur",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Colonnes – mobile",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_carousel",
+      "label": "Carrousel sur mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Cartes produits"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Format des images",
+      "default": "portrait",
+      "options": [
+        { "value": "portrait", "label": "Portrait (4:5)" },
+        { "value": "square", "label": "Carré" },
+        { "value": "landscape", "label": "Paysage (4:3)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "Deuxième image au survol",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Afficher les étoiles",
+      "info": "Lues dans les metafields d'avis (Judge.me, etc.).",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Bouton d'ajout rapide",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Afficher la marque",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Best-sellers"
+    }
+  ]
+}
+{% endschema %}

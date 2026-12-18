@@ -1,0 +1,224 @@
+/* ==========================================================================
+   LX — Problème → solution (sections/lx-problem-solution.liquid)
+   ========================================================================== */
+
+.lx-ps {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+.lx-ps__grid {
+  display: grid;
+  gap: var(--lx-space-2xl);
+  align-items: center;
+}
+
+@media screen and (min-width: 990px) {
+  .lx-ps__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--lx-space-3xl);
+  }
+
+  .lx-ps--media-right .lx-ps__media-wrap {
+    order: 2;
+  }
+
+  /* L'image reste visible pendant la lecture d'un long contenu */
+  .lx-ps__media-wrap {
+    position: sticky;
+    top: var(--lx-space-xl);
+    align-self: start;
+  }
+}
+
+/* --- Image + badge --------------------------------------------------------- */
+.lx-ps__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lx-ps__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lx-ps__badge {
+  position: absolute;
+  left: var(--lx-space-md);
+  bottom: var(--lx-space-md);
+  display: grid;
+  gap: 0.2rem;
+  max-width: min(26rem, calc(100% - 3.2rem));
+  padding: var(--lx-space-sm) var(--lx-space-md);
+  border-radius: var(--lx-radius);
+  background: rgba(255, 255, 255, 0.94);
+  color: #111;
+  box-shadow: var(--lx-shadow-md);
+  backdrop-filter: blur(8px);
+}
+
+.lx-ps__badge-value {
+  font-family: var(--font-heading-family);
+  font-size: 2.8rem;
+  line-height: 1;
+  color: var(--lx-accent-text);
+}
+
+.lx-ps__badge-label {
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+/* --- Contenu --------------------------------------------------------------- */
+.lx-ps__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-lg);
+}
+
+.lx-ps__problem {
+  display: grid;
+  gap: var(--lx-space-sm);
+  padding: var(--lx-space-lg);
+  border-radius: var(--lx-radius);
+  background: rgba(var(--color-foreground), 0.04);
+  border: 1px solid rgba(var(--color-foreground), 0.08);
+}
+
+.lx-ps__problem-heading {
+  font-size: calc(var(--font-heading-scale) * clamp(1.9rem, 1.7rem + 0.5vw, 2.3rem));
+}
+
+.lx-ps__divider {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  /* chevauche le bas de la carte « problème » */
+  margin-top: calc(var(--lx-space-lg) * -1 - 2.2rem);
+  margin-bottom: calc(var(--lx-space-lg) * -1 + 0.4rem);
+  margin-left: var(--lx-space-lg);
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+  box-shadow: 0 0 0 0.6rem rgb(var(--color-background));
+}
+
+.lx-ps__divider .lx-icon {
+  transform: rotate(90deg);
+}
+
+.lx-ps__solution {
+  display: grid;
+  gap: var(--lx-space-md);
+  padding-top: var(--lx-space-sm);
+}
+
+/* --- Listes ---------------------------------------------------------------- */
+.lx-ps__list {
+  display: grid;
+  gap: var(--lx-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lx-ps__point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lx-space-xs);
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+
+.lx-ps__mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.lx-ps__mark--pain {
+  background: rgba(179, 38, 30, 0.1);
+  color: var(--lx-danger);
+}
+
+.lx-ps__mark--pain .lx-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.lx-ps__list--benefits {
+  gap: var(--lx-space-md);
+}
+
+.lx-ps__benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lx-space-sm);
+}
+
+.lx-ps__mark--benefit {
+  width: 3.6rem;
+  height: 3.6rem;
+  background: var(--lx-accent-soft);
+  color: var(--lx-accent-text);
+}
+
+.lx-ps--list-numbers .lx-ps__mark--benefit {
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+  font-family: var(--font-heading-family);
+  font-size: 1.6rem;
+}
+
+.lx-ps__benefit-text {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.4rem;
+}
+
+.lx-ps__benefit-title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-ps__benefit-desc {
+  font-size: 1.45rem;
+  line-height: 1.55;
+  color: rgba(var(--color-foreground), 0.72);
+}
+
+/* --- Appel à l'action ------------------------------------------------------ */
+.lx-ps__cta {
+  display: grid;
+  justify-items: start;
+  gap: var(--lx-space-xs);
+  margin-top: var(--lx-space-xs);
+}
+
+.lx-ps__note {
+  margin: 0;
+  font-size: 1.3rem;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+@media screen and (max-width: 749px) {
+  .lx-ps__cta .lx-btn {
+    width: 100%;
+  }
+
+  .lx-ps__cta {
+    justify-items: stretch;
+    text-align: center;
+  }
+}

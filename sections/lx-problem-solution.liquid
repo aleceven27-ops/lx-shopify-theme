@@ -1,0 +1,355 @@
+{%- comment -%}
+  ============================================================================
+  LX — Problème → Solution
+  ----------------------------------------------------------------------------
+  Structure de vente classique en dropshipping :
+    1. le problème vécu par le client (points de douleur, icônes ✕) ;
+    2. la solution apportée par le produit (bénéfices, icônes ✓) ;
+    3. un appel à l'action.
+  Image à gauche ou à droite, avec badge chiffré optionnel posé dessus.
+  Blocs : « Point de douleur » et « Bénéfice ».
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-problem-solution.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign pains = section.blocks | where: 'type', 'pain'
+  assign benefits = section.blocks | where: 'type', 'benefit'
+-%}
+
+<section
+  class="lx-section lx-ps color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }} lx-ps--media-{{ s.image_position }} lx-ps--list-{{ s.list_style }}"
+  {% if s.solution_heading != blank %}
+    aria-labelledby="LxPsSolution-{{ section.id }}"
+  {% endif %}
+>
+  <div class="lx-container lx-ps__grid">
+    {%- comment -%} ---------- Image ---------- {%- endcomment -%}
+    <div class="lx-ps__media-wrap lx-reveal">
+      <div class="lx-ps__media lx-media lx-media--{{ s.image_ratio }}">
+        {%- if s.image_mobile != blank -%}
+          <picture>
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ s.image_mobile | image_url: width: 400 }} 400w, {{ s.image_mobile | image_url: width: 700 }} 700w, {{ s.image_mobile | image_url: width: 1000 }} 1000w"
+              sizes="100vw"
+              width="{{ s.image_mobile.width }}"
+              height="{{ s.image_mobile.height }}"
+            >
+            {%- render 'lx-image', image: s.image, sizes: '(min-width: 990px) 50vw, 100vw', placeholder: 'lifestyle-1' -%}
+          </picture>
+        {%- else -%}
+          {%- render 'lx-image', image: s.image, sizes: '(min-width: 990px) 50vw, 100vw', placeholder: 'lifestyle-1' -%}
+        {%- endif -%}
+
+        {%- if s.badge_value != blank -%}
+          <div class="lx-ps__badge">
+            <span class="lx-ps__badge-value">{{ s.badge_value | escape }}</span>
+            {%- if s.badge_label != blank -%}
+              <span class="lx-ps__badge-label">{{ s.badge_label | escape }}</span>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} ---------- Contenu ---------- {%- endcomment -%}
+    <div class="lx-ps__content">
+      {%- if s.eyebrow != blank -%}
+        <p class="lx-eyebrow">{{ s.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- comment -%} Le problème {%- endcomment -%}
+      {%- if s.problem_heading != blank or s.problem_text != blank or pains.size > 0 -%}
+        <div class="lx-ps__problem">
+          {%- if s.problem_heading != blank -%}
+            <h2 class="lx-h3 lx-ps__problem-heading">{{ s.problem_heading }}</h2>
+          {%- endif -%}
+          {%- if s.problem_text != blank -%}
+            <div class="lx-rte lx-muted">{{ s.problem_text }}</div>
+          {%- endif -%}
+          {%- if pains.size > 0 -%}
+            <ul class="lx-ps__list lx-ps__list--pains" role="list">
+              {%- for block in pains -%}
+                <li class="lx-ps__point" {{ block.shopify_attributes }}>
+                  <span class="lx-ps__mark lx-ps__mark--pain">{% render 'lx-icon', name: 'cross', class: 'lx-icon--sm' %}</span>
+                  <span>{{ block.settings.text | escape }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+
+        <div class="lx-ps__divider" aria-hidden="true">
+          {%- render 'lx-icon', name: 'arrow-right' -%}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} La solution {%- endcomment -%}
+      <div class="lx-ps__solution">
+        {%- if s.solution_heading != blank -%}
+          <h2 class="lx-h2 lx-ps__solution-heading" id="LxPsSolution-{{ section.id }}">{{ s.solution_heading }}</h2>
+        {%- endif -%}
+        {%- if s.solution_text != blank -%}
+          <div class="lx-lead lx-rte">{{ s.solution_text }}</div>
+        {%- endif -%}
+
+        {%- if benefits.size > 0 -%}
+          <ol class="lx-ps__list lx-ps__list--benefits" role="list">
+            {%- for block in benefits -%}
+              <li class="lx-ps__benefit lx-reveal" {{ block.shopify_attributes }}>
+                <span class="lx-ps__mark lx-ps__mark--benefit" aria-hidden="true">
+                  {%- if s.list_style == 'numbers' -%}
+                    {{ forloop.index }}
+                  {%- else -%}
+                    {%- render 'lx-icon', name: block.settings.icon, class: 'lx-icon--sm' -%}
+                  {%- endif -%}
+                </span>
+                <span class="lx-ps__benefit-text">
+                  <strong class="lx-ps__benefit-title">{{ block.settings.title | escape }}</strong>
+                  {%- if block.settings.text != blank -%}
+                    <span class="lx-ps__benefit-desc">{{ block.settings.text | escape }}</span>
+                  {%- endif -%}
+                </span>
+              </li>
+            {%- endfor -%}
+          </ol>
+        {%- endif -%}
+
+        {%- if s.button_label != blank -%}
+          <div class="lx-ps__cta">
+            <a
+              {% if s.button_link != blank %}
+                href="{{ s.button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+              class="lx-btn"
+            >
+              {{- s.button_label | escape -}}
+              {%- render 'lx-icon', name: 'arrow-right', class: 'lx-icon--sm' -%}
+            </a>
+            {%- if s.button_note != blank -%}
+              <p class="lx-ps__note">{{ s.button_note | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "LX – Problème → solution",
+  "tag": "div",
+  "class": "lx-ps-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image mobile (optionnelle)"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Position de l'image – ordinateur",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Gauche" },
+        { "value": "right", "label": "Droite" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Format de l'image",
+      "default": "portrait",
+      "options": [
+        { "value": "portrait", "label": "Portrait (4:5)" },
+        { "value": "square", "label": "Carré" },
+        { "value": "landscape", "label": "Paysage (4:3)" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "badge_value",
+      "label": "Badge sur l'image – chiffre",
+      "info": "Ex. « 93 % ». Doit être vérifiable (pratiques commerciales trompeuses, art. L121-2 C. conso.)."
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Badge sur l'image – légende",
+      "info": "Ex. « des clients constatent un mieux dès la 1re semaine »."
+    },
+    {
+      "type": "header",
+      "content": "Le problème"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Sur-titre",
+      "default": "Pourquoi nous ?"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "problem_heading",
+      "label": "Titre du problème",
+      "default": "Marre des produits qui ne tiennent pas leurs promesses ?"
+    },
+    {
+      "type": "richtext",
+      "id": "problem_text",
+      "label": "Description du problème"
+    },
+    {
+      "type": "header",
+      "content": "La solution"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "solution_heading",
+      "label": "Titre de la solution",
+      "default": "Une solution simple, testée et approuvée"
+    },
+    {
+      "type": "richtext",
+      "id": "solution_text",
+      "label": "Description de la solution",
+      "default": "<p>Conçu pour répondre à ces problèmes du quotidien, sans compromis sur la qualité.</p>"
+    },
+    {
+      "type": "select",
+      "id": "list_style",
+      "label": "Style de la liste des bénéfices",
+      "default": "icons",
+      "options": [
+        { "value": "icons", "label": "Icônes" },
+        { "value": "numbers", "label": "Numéros" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Bouton – texte",
+      "default": "Je découvre"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Bouton – lien"
+    },
+    {
+      "type": "text",
+      "id": "button_note",
+      "label": "Mention sous le bouton",
+      "default": "Livraison offerte · Retours sous 14 jours"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pain",
+      "name": "Point de douleur",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Texte",
+          "default": "Des résultats qui déçoivent"
+        }
+      ]
+    },
+    {
+      "type": "benefit",
+      "name": "Bénéfice",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icône (style « Icônes »)",
+          "default": "check",
+          "options": [
+            { "value": "check", "label": "Coche" },
+            { "value": "sparkle", "label": "Éclat" },
+            { "value": "shield", "label": "Bouclier" },
+            { "value": "leaf", "label": "Feuille" },
+            { "value": "clock", "label": "Horloge" },
+            { "value": "heart", "label": "Cœur" },
+            { "value": "star", "label": "Étoile" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Titre",
+          "default": "Efficace dès la première utilisation"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Texte",
+          "default": "Une phrase courte qui explique le bénéfice concret."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Problème → solution",
+      "blocks": [
+        { "type": "pain", "settings": { "text": "Des produits fragiles qui s'abîment vite" } },
+        { "type": "pain", "settings": { "text": "Des résultats décevants malgré le prix" } },
+        { "type": "pain", "settings": { "text": "Un service client injoignable" } },
+        { "type": "benefit", "settings": { "icon": "shield", "title": "Conçu pour durer", "text": "Matériaux sélectionnés et contrôlés avant expédition." } },
+        { "type": "benefit", "settings": { "icon": "sparkle", "title": "Des résultats visibles", "text": "Pensé pour un effet concret dès les premiers jours." } },
+        { "type": "benefit", "settings": { "icon": "heart", "title": "Une équipe à votre écoute", "text": "Réponse sous 24 h ouvrées, par e-mail ou chat." } }
+      ]
+    }
+  ]
+}
+{% endschema %}
