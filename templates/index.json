@@ -6,13 +6,13 @@
         "eyebrow": {
           "type": "eyebrow",
           "settings": {
-            "text": "Nouvelle collection"
+            "text": "Sommeil & bien-être"
           }
         },
         "heading": {
           "type": "heading",
           "settings": {
-            "heading": "Le confort, <em>réinventé</em>.",
+            "heading": "Des nuits qui changent <em>vos matins</em>.",
             "heading_mobile": "",
             "size": "h0",
             "tag": "h1"
@@ -21,14 +21,14 @@
         "text": {
           "type": "text",
           "settings": {
-            "text": "<p>Des produits pensés pour durer, livrés chez vous en quelques jours.</p>"
+            "text": "<p>L'oreiller ergonomique qui épouse la courbe de votre nuque, pour un sommeil vraiment confortable.</p>"
           }
         },
         "buttons": {
           "type": "buttons",
           "settings": {
-            "label_1": "Découvrir",
-            "link_1": "shopify://collections/all",
+            "label_1": "Découvrir l'oreiller",
+            "link_1": "shopify://products/oreiller-cervical-ergonomique",
             "style_1": "primary",
             "label_2": "",
             "link_2": "",
@@ -130,15 +130,15 @@
     "lx_bestsellers": {
       "type": "lx-bestsellers",
       "settings": {
-        "eyebrow": "Les plus aimés",
-        "heading": "Nos best-sellers",
+        "eyebrow": "Nos essentiels",
+        "heading": "Pour des nuits plus douces",
         "text": "",
         "header_alignment": "left",
         "collection": "all",
-        "products_to_show": 8,
+        "products_to_show": 4,
         "view_all_label": "Voir tout",
         "view_all_link": "",
-        "columns_desktop": 4,
+        "columns_desktop": 2,
         "columns_mobile": "2",
         "mobile_carousel": true,
         "image_ratio": "portrait",
@@ -157,43 +157,43 @@
         "p1": {
           "type": "pain",
           "settings": {
-            "text": "Des produits fragiles qui s'abîment vite"
+            "text": "Un oreiller trop plat ou trop épais"
           }
         },
         "p2": {
           "type": "pain",
           "settings": {
-            "text": "Des résultats décevants malgré le prix"
+            "text": "Des nuits à chercher la bonne position"
           }
         },
         "p3": {
           "type": "pain",
           "settings": {
-            "text": "Un service client injoignable"
+            "text": "Un oreiller qui s'affaisse au fil des semaines"
           }
         },
         "b1": {
           "type": "benefit",
           "settings": {
             "icon": "shield",
-            "title": "Conçu pour durer",
-            "text": "Matériaux sélectionnés et contrôlés avant expédition."
+            "title": "Forme ergonomique",
+            "text": "Un bord haut, un bord bas : choisissez la hauteur qui vous convient."
           }
         },
         "b2": {
           "type": "benefit",
           "settings": {
             "icon": "sparkle",
-            "title": "Des résultats visibles",
-            "text": "Pensé pour un effet concret dès les premiers jours."
+            "title": "Mousse à mémoire de forme",
+            "text": "Elle épouse vos appuis puis reprend doucement sa forme."
           }
         },
         "b3": {
           "type": "benefit",
           "settings": {
             "icon": "heart",
-            "title": "Une équipe à votre écoute",
-            "text": "Réponse sous 24 h ouvrées, par e-mail ou chat."
+            "title": "Essai serein",
+            "text": "14 jours pour changer d'avis, et une équipe qui répond sous 24 h ouvrées."
           }
         }
       },
@@ -210,18 +210,19 @@
         "image_ratio": "portrait",
         "badge_value": "",
         "badge_label": "",
-        "eyebrow": "Pourquoi nous ?",
-        "problem_heading": "Marre des produits qui ne tiennent pas leurs promesses ?",
+        "eyebrow": "Le bon soutien",
+        "problem_heading": "Vous vous réveillez avec la nuque raide ?",
         "problem_text": "",
-        "solution_heading": "Une solution simple, testée et approuvée",
-        "solution_text": "<p>Conçu pour répondre à ces problèmes du quotidien, sans compromis sur la qualité.</p>",
+        "solution_heading": "Un oreiller pensé pour votre nuque",
+        "solution_text": "<p>Sa forme en vague à deux hauteurs accompagne la courbe naturelle du cou, sur le dos comme sur le côté.</p>",
         "list_style": "icons",
-        "button_label": "Je découvre",
-        "button_link": "shopify://collections/all",
-        "button_note": "Livraison offerte · Retours sous 14 jours",
+        "button_label": "Je découvre l'oreiller",
+        "button_link": "shopify://products/oreiller-cervical-ergonomique",
+        "button_note": "Livraison offerte dès 65 € · Retours sous 14 jours",
         "color_scheme": "scheme-1",
         "padding_top": 72,
-        "padding_bottom": 72
+        "padding_bottom": 72,
+        "image": "shopify://shop_images/oreiller-cervical.jpg"
       }
     },
     "lx_comparison": {
@@ -230,7 +231,7 @@
         "r1": {
           "type": "row",
           "settings": {
-            "feature": "Livraison offerte dès 65 €",
+            "feature": "Forme qui suit la courbe de la nuque",
             "us": "yes",
             "us_text": "",
             "them": "no",
@@ -240,17 +241,17 @@
         "r2": {
           "type": "row",
           "settings": {
-            "feature": "Retours",
-            "us": "text",
-            "us_text": "14 jours",
-            "them": "text",
-            "them_text": "Payants"
+            "feature": "Deux hauteurs au choix",
+            "us": "yes",
+            "us_text": "",
+            "them": "no",
+            "them_text": ""
           }
         },
         "r3": {
           "type": "row",
           "settings": {
-            "feature": "Contrôle qualité avant envoi",
+            "feature": "Mousse à mémoire de forme",
             "us": "yes",
             "us_text": "",
             "them": "no",
@@ -260,31 +261,31 @@
         "r4": {
           "type": "row",
           "settings": {
-            "feature": "Paiement sécurisé",
+            "feature": "Garde son volume sans être retapé",
             "us": "yes",
             "us_text": "",
-            "them": "yes",
+            "them": "no",
             "them_text": ""
           }
         },
         "r5": {
           "type": "row",
           "settings": {
-            "feature": "SAV en français",
+            "feature": "Housse amovible",
             "us": "yes",
             "us_text": "",
-            "them": "no",
-            "them_text": ""
+            "them": "text",
+            "them_text": "Selon modèle"
           }
         },
         "r6": {
           "type": "row",
           "settings": {
-            "feature": "Suivi de commande",
+            "feature": "Essai 14 jours",
             "us": "yes",
             "us_text": "",
-            "them": "no",
-            "them_text": ""
+            "them": "text",
+            "them_text": "—"
           }
         }
       },
@@ -298,13 +299,13 @@
       ],
       "settings": {
         "eyebrow": "La différence",
-        "heading": "Pourquoi nous choisir ?",
+        "heading": "Pourquoi un oreiller ergonomique ?",
         "text": "",
         "brand_name": "",
-        "others_label": "Les autres",
-        "button_label": "J'en profite",
-        "button_link": "shopify://collections/all",
-        "footnote": "Comparaison réalisée avec des produits similaires vendus en ligne.",
+        "others_label": "Oreiller classique",
+        "button_label": "Je l'essaie",
+        "button_link": "shopify://products/oreiller-cervical-ergonomique",
+        "footnote": "Comparaison avec un oreiller standard en fibres synthétiques.",
         "color_scheme": "scheme-2",
         "table_color_scheme": "scheme-1",
         "padding_top": 72,
@@ -388,14 +389,14 @@
           "type": "question",
           "settings": {
             "question": "Quels sont les délais de livraison ?",
-            "answer": "<p>Votre commande est préparée sous 24 à 48 h ouvrées, puis livrée en 5 à 9 jours ouvrés. Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>"
+            "answer": "<p>Votre commande est préparée sous 24 à 48 h ouvrées, puis livrée en 7 à 10 jours ouvrés. Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>"
           }
         },
         "q2": {
           "type": "question",
           "settings": {
-            "question": "Comment suivre ma commande ?",
-            "answer": "<p>Dès l'expédition, vous recevez un e-mail avec votre numéro de suivi. Vous pouvez aussi suivre votre colis depuis votre compte client.</p>"
+            "question": "Combien de temps pour s'habituer à l'oreiller ?",
+            "answer": "<p>Comptez en général quelques nuits : votre nuque prend ses nouveaux appuis. Si la hauteur ne vous convient pas, retournez l'oreiller pour utiliser l'autre bord.</p>"
           }
         },
         "q3": {
@@ -415,8 +416,8 @@
         "q5": {
           "type": "question",
           "settings": {
-            "question": "Comment contacter le service client ?",
-            "answer": "<p>Par e-mail ou via notre formulaire de contact. Nous répondons sous 24 h ouvrées, du lundi au vendredi.</p>"
+            "question": "Comment entretenir l'oreiller ?",
+            "answer": "<p>Retirez la housse et lavez-la en suivant l'étiquette. La mousse ne se lave pas : aérez-la régulièrement. À la réception, laissez l'oreiller s'aérer 24 h.</p>"
           }
         }
       },

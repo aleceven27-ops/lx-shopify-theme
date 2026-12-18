@@ -192,7 +192,9 @@
         }
       },
       "lx_free_shipping_threshold": 65,
-      "lx_shipping_price": "7.99"
+      "lx_shipping_price": "7.99",
+      "lx_delivery_default": "7-10",
+      "lx_cart_upsell_product": "masque-de-sommeil-satin"
     }
   }
 }
