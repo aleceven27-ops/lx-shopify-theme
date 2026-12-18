@@ -338,6 +338,7 @@
     </script>
   </head>
 
+  {%- comment -%} LX : classe lx-motion = micro-animations activées (★ Premium – Style) {%- endcomment -%}
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}{% if settings.lx_motion %} lx-motion{% endif %}">
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}

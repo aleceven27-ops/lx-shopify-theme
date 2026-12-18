@@ -1,99 +1,331 @@
-# Dawn
+# LX Premium : thème Shopify (base Dawn)
 
-[![Build status](https://github.com/shopify/dawn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shopify/dawn/actions/workflows/ci.yml?query=branch%3Amain)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?color=informational)](/.github/CONTRIBUTING.md)
+Thème Online Store 2.0 haut de gamme pour une boutique française, construit sur
+[Dawn](https://github.com/Shopify/dawn) 16.2.0. Toutes les sections se règlent
+dans l'éditeur de thème, sans code. JavaScript léger sans jQuery, une feuille de
+style par section, chargée seulement là où elle sert.
 
-[Getting started](#getting-started) |
-[Staying up to date with Dawn changes](#staying-up-to-date-with-dawn-changes) |
-[Developer tools](#developer-tools) |
-[Contributing](#contributing) |
-[Code of conduct](#code-of-conduct) |
-[Theme Store submission](#theme-store-submission) |
-[License](#license)
+**Sommaire**
+[Fonctionnalités](#fonctionnalités) ·
+[Installation](#installation) ·
+[Mise en ligne](#mise-en-ligne) ·
+[Réglages conseillés](#réglages-conseillés) ·
+[Avis clients (Judge.me)](#avis-clients-judgeme) ·
+[Produits complémentaires](#produits-complémentaires) ·
+[Métachamps](#métachamps) ·
+[Performance](#performance) ·
+[Points juridiques](#points-juridiques-france) ·
+[Structure du code](#structure-du-code) ·
+[Limites connues](#limites-connues)
 
-Dawn represents a HTML-first, JavaScript-only-as-needed approach to theme development. It's Shopify's first source available theme with performance, flexibility, and [Online Store 2.0 features](https://www.shopify.com/partners/blog/shopify-online-store) built-in and acts as a reference for building Shopify themes.
+---
 
-* **Web-native in its purest form:** Themes run on the [evergreen web](https://www.w3.org/2001/tag/doc/evergreen-web/). We leverage the latest web browsers to their fullest, while maintaining support for the older ones through progressive enhancement—not polyfills.
-* **Lean, fast, and reliable:** Functionality and design defaults to “no” until it meets this requirement. Code ships on quality. Themes must be built with purpose. They shouldn’t support each and every feature in Shopify.
-* **Server-rendered:** HTML must be rendered by Shopify servers using Liquid. Business logic and platform primitives such as translations and money formatting don’t belong on the client. Async and on-demand rendering of parts of the page is OK, but we do it sparingly as a progressive enhancement.
-* **Functional, not pixel-perfect:** The Web doesn’t require each page to be rendered pixel-perfect by each browser engine. Using semantic markup, progressive enhancement, and clever design, we ensure that themes remain functional regardless of the browser.
+## Fonctionnalités
 
-You can find a more detailed version of our theme code principles in the [contribution guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md#theme-code-principles).
+### Page d'accueil
 
-## Getting started
-We recommend using Dawn as a starting point for theme development. [Learn more on Shopify.dev](https://shopify.dev/themes/getting-started/create).
+| Section (nom dans l'éditeur) | Ce qu'elle fait |
+| --- | --- |
+| **LX – Bandeau défilant** | Messages qui défilent en haut du site (CSS pur), bouton pause accessible |
+| **LX – Hero** | Grande bannière : titre, sous-titre, boutons, image ou vidéo, version mobile dédiée (image et titre) |
+| **LX – Réassurance** | Livraison, retours 14 jours, paiement sécurisé, service client : icônes + textes |
+| **LX – Best-sellers** | Grille liée à une collection ou à une sélection, ajout rapide au panier, carrousel sur mobile |
+| **LX – Problème → solution** | Image + liste « avant / après », appel à l'action |
+| **LX – Avis clients** | Avis saisis à la main ou widget Judge.me, note globale, mention de transparence |
+| **LX – Comparatif** | Tableau « Nous vs les autres » accessible |
+| **LX – FAQ** | Accordéon, données structurées FAQPage pour Google |
 
-> If you're building a theme for the Shopify Theme Store, then you can use Dawn as a starting point. However, the theme that you submit needs to be [substantively different from Dawn](https://shopify.dev/themes/store/requirements#uniqueness) so that it provides added value for merchants. Learn about the [ways that you can use Dawn](https://shopify.dev/themes/tools/dawn#ways-to-use-dawn).
+### Fiche produit (**LX – Fiche produit**)
 
-Please note that the main branch may include code for features not yet released. The "stable" version of Dawn is available in the theme store.
+- Galerie : glisser au doigt sur mobile, miniatures, zoom au survol, visionneuse plein écran (double touche pour zoomer), photo de la couleur choisie affichée automatiquement.
+- Variantes : pastilles pour les couleurs, boutons pour les tailles, options épuisées barrées, guide des tailles en fenêtre.
+- Prix barré (prix comparé Shopify) + badge « −33 % » + « Vous économisez ».
+- Livraison estimée : « Livraison estimée entre le lun. 28 déc. et le lun. 4 janv. », jours fériés français et heure limite gérés, compte à rebours avant l'heure limite.
+- Stock réel (« Plus que 4 en stock »), réassurance, onglets Description / Livraison / Retours.
+- Barre d'ajout au panier fixe en bas de l'écran sur mobile.
+- **LX – Compléments** : produits « souvent achetés ensemble » (recommandations Shopify).
+- **LX – Fil d'Ariane** : Accueil › Collection › Produit.
 
-## Staying up to date with Dawn changes
+### Panier
 
-Say you're building a new theme off Dawn but you still want to be able to pull in the latest changes, you can add a remote `upstream` pointing to this Dawn repository.
+- Tiroir latéral qui s'ouvre à l'ajout, sans recharger la page.
+- Barre « Plus que 10,10 € pour profiter de la livraison offerte », qui passe au vert une fois le seuil atteint (aussi sur la page panier).
+- Un produit suggéré au-dessus du total : celui que vous choisissez, sinon une recommandation Shopify.
 
-1. Navigate to your local theme folder.
-2. Verify the list of remotes and validate that you have both an `origin` and `upstream`:
-```sh
-git remote -v
-```
-3. If you don't see an `upstream`, you can add one that points to Shopify's Dawn repository:
-```sh
-git remote add upstream https://github.com/Shopify/dawn.git
-```
-4. Pull in the latest Dawn changes into your repository:
-```sh
-git fetch upstream
-git pull upstream main
-```
+### Qualité
 
-## Developer tools
+- **SEO** : données structurées Product (prix par variante, livraison, retours, note), Organization, BreadcrumbList, FAQPage ; balises de partage réseaux sociaux ; recherche interne non indexée.
+- **Accessibilité** : contrastes AA (la couleur des textes d'accent est assombrie automatiquement si besoin), contour de focus visible, navigation au clavier, composants ARIA (onglets, carrousels, fenêtres), animations coupées si le visiteur le demande.
+- **Performance** : images responsives (`srcset`) chargées au défilement, scripts différés, aucune bibliothèque externe.
 
-There are a number of really useful tools that the Shopify Themes team uses during development. Dawn is already set up to work with these tools.
+---
 
-### Shopify CLI
+## Installation
 
-[Shopify CLI](https://github.com/Shopify/shopify-cli) helps you build Shopify themes faster and is used to automate and enhance your local development workflow. It comes bundled with a suite of commands for developing Shopify themes—everything from working with themes on a Shopify store (e.g. creating, publishing, deleting themes) or launching a development server for local theme development.
+### Option A : connexion GitHub (recommandée, déjà en place)
 
-You can follow this [quick start guide for theme developers](https://shopify.dev/docs/themes/tools/cli) to get started.
+1. Admin Shopify > **Boutique en ligne** > **Thèmes** > **Ajouter un thème** > **Connecter depuis GitHub**.
+2. Choisissez le dépôt `lx-shopify-theme`, branche `main`.
+3. Le thème apparaît dans la bibliothèque sous le nom **lx-shopify-theme/main**.
 
-### Theme Check
-
-We recommend using [Theme Check](https://github.com/shopify/theme-check) as a way to validate and lint your Shopify themes.
-
-We've added Theme Check to Dawn's [list of VS Code extensions](/.vscode/extensions.json) so if you're using Visual Studio Code as your code editor of choice, you'll be prompted to install the [Theme Check VS Code](https://marketplace.visualstudio.com/items?itemName=Shopify.theme-check-vscode) extension upon opening VS Code after you've forked and cloned Dawn.
-
-You can also run it from a terminal with the following Shopify CLI command:
+La synchronisation va **dans les deux sens** : chaque modification faite dans
+l'éditeur de thème crée un commit sur GitHub, et chaque commit poussé sur `main`
+met à jour le thème. Les modifications de code doivent donc toujours partir de la
+dernière version :
 
 ```bash
-shopify theme check
+git pull --rebase origin main   # récupère les réglages faits dans l'éditeur
+# … modifications …
+git push origin main
 ```
 
-### Continuous Integration
+### Option B : Shopify CLI (développement en local)
 
-Dawn uses [GitHub Actions](https://github.com/features/actions) to maintain the quality of the theme. [This is a starting point](https://github.com/Shopify/dawn/blob/main/.github/workflows/ci.yml) and what we suggest to use in order to ensure you're building better themes. Feel free to build off of it!
+Prérequis : Node.js 18 ou plus.
 
-#### Shopify/lighthouse-ci-action
+```bash
+npm install -g @shopify/cli@latest
 
-We love fast websites! Which is why we created [Shopify/lighthouse-ci-action](https://github.com/Shopify/lighthouse-ci-action). This runs a series of [Google Lighthouse](https://developers.google.com/web/tools/lighthouse) audits for the home, product and collections pages on a store to ensure code that gets added doesn't degrade storefront performance over time.
+# Aperçu en direct avec rechargement automatique (thème temporaire de développement)
+shopify theme dev --store votre-boutique.myshopify.com
 
-#### Shopify/theme-check-action
+# Vérification du code (doit afficher 0 erreur)
+shopify theme check
 
-Dawn runs [Theme Check](#Theme-Check) on every commit via [Shopify/theme-check-action](https://github.com/Shopify/theme-check-action).
+# Envoi vers un NOUVEAU thème non publié
+shopify theme push --unpublished --store votre-boutique.myshopify.com
+```
 
-## Contributing
+> Si le thème est connecté à GitHub, ne faites pas de `shopify theme push` vers
+> ce thème-là : passez par Git, sinon les deux versions divergent.
 
-Want to make commerce better for everyone by contributing to Dawn? We'd love your help! Please read our [contributing guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build for Dawn.
+---
 
-## Code of conduct
+## Mise en ligne
 
-All developers who wish to contribute through code or issues, please first read our [Code of Conduct](https://github.com/Shopify/dawn/blob/main/.github/CODE_OF_CONDUCT.md).
+1. Dans **Thèmes**, sur **lx-shopify-theme/main** : **Personnaliser**, puis faites les
+   [réglages conseillés](#réglages-conseillés).
+2. **Aperçu** : testez sur mobile un parcours complet (accueil → fiche produit →
+   ajout au panier → tiroir → paiement).
+3. Vérifiez la cohérence avec l'admin (voir encadré ci-dessous).
+4. **Actions** > **Publier**. L'ancien thème reste dans la bibliothèque et peut
+   être republié en un clic.
 
-## Theme Store submission
+> **À aligner avec l'admin avant de publier**
+> - Le seuil de livraison offerte du thème = votre tarif « gratuit à partir de »
+>   dans **Paramètres** > **Expédition et livraison**.
+> - Le délai de retour du thème = vos CGV et votre page Politique de remboursement.
+> - Les textes de réassurance (« Retours gratuits sous 14 jours »…) = la réalité.
 
-The [Shopify Theme Store](https://themes.shopify.com/) is the place where Shopify merchants find the themes that they'll use to showcase and support their business. As a theme partner, you can create themes for the Shopify Theme Store and reach an international audience of an ever-growing number of entrepreneurs.
+---
 
-Ensure that you follow the list of [theme store requirements](https://shopify.dev/themes/store/requirements) if you're interested in becoming a [Shopify Theme Partner](https://themes.shopify.com/services/themes/guidelines) and building themes for the Shopify platform.
+## Réglages conseillés
 
-## License
+*Personnaliser* > icône engrenage (**Paramètres du thème**).
 
-Copyright (c) 2021-present Shopify Inc. See [LICENSE](/LICENSE.md) for further details.
+### ★ Premium – Style
+
+| Réglage | Conseil |
+| --- | --- |
+| Couleur d'accent | Une seule couleur de marque, assez soutenue (vert profond, bleu nuit, terracotta). Le thème calcule tout seul une version assez foncée pour les textes et choisit le blanc ou le noir sur les boutons |
+| Appliquer l'accent aux boutons Dawn | Activé, pour des boutons homogènes partout |
+| Arrondi | 8 à 14 px pour un rendu doux et premium ; 0 pour un style plus éditorial |
+| Forme des boutons | « Pilule » avec un arrondi ≥ 8 px ; « Carré » avec un arrondi de 0 |
+| Interlettrage des titres | −1 à −3 |
+| Micro-animations | Activées (coupées automatiquement pour les visiteurs qui le demandent) |
+
+### Typographie (réglage Dawn *Typographie*)
+
+Une police à empattements pour les titres et une sans empattements pour le
+texte donnent un rendu premium. Exemples d'associations, à choisir dans la
+bibliothèque de polices Shopify selon disponibilité : *Playfair Display* + *Work
+Sans*, *Cormorant* + *DM Sans*, *Lora* + *Assistant*. Gardez la taille du texte
+courant à 100 % ou plus pour la lisibilité sur mobile.
+
+### ★ Premium – Livraison
+
+| Réglage | Valeur à l'installation | Conseil |
+| --- | --- | --- |
+| Seuil de livraison offerte | 50 € | Identique au tarif Shopify. 0 = barre masquée |
+| Prix de la livraison standard | 4.90 | Sert uniquement aux données Google |
+| Délai par défaut | 5-9 | Délai réel fournisseur + transport, en jours ouvrés |
+| Heure limite | 14 h | L'heure à laquelle vous (ou votre fournisseur) cessez de traiter les commandes du jour |
+| Jours fériés français | Activé | |
+| Délai de retour | 14 jours | 14 jours minimum légal (rétractation) |
+
+### ★ Premium – Panier
+
+Choisissez le **Produit proposé** : un accessoire peu cher et universel
+(10–25 % du panier moyen) convertit le mieux. Laissez « Sinon, proposer une
+recommandation Shopify » activé pour couvrir le cas où il est déjà dans le panier.
+Le panier est en mode **Tiroir** par défaut (réglage Dawn *Panier*).
+
+### ★ Premium – Variantes
+
+Voir [METAFIELDS.md § 4](METAFIELDS.md#4-pastilles-de-couleur-des-variantes).
+
+### ★ Premium – SEO
+
+Remplissez la raison sociale, l'e-mail du service client, les pays de livraison
+(codes ISO séparés par des virgules : `FR, BE, LU`) et les frais de retour.
+Pensez aussi à :
+
+- **Préférences** de la boutique : titre et méta-description de la page d'accueil,
+  image de partage sur les réseaux sociaux ;
+- chaque produit : section *Référencement* (titre ≤ 60 caractères, description ≤ 155) ;
+- texte alternatif de chaque image produit (décrit ce qu'on voit).
+
+### Images
+
+| Emplacement | Taille conseillée |
+| --- | --- |
+| Hero ordinateur | 2400 × 1200 px (paysage), sujet centré |
+| Hero mobile | 1080 × 1350 px (portrait) |
+| Photos produit | 2048 × 2048 px, même format pour toutes les photos d'un produit |
+| Logo | PNG ou SVG transparent, 400 px de large minimum |
+
+---
+
+## Avis clients (Judge.me)
+
+1. Installez l'app **Judge.me Product Reviews** depuis le Shopify App Store.
+2. **Fiche produit** : *Personnaliser* > modèle *Produits* > **Ajouter une section**
+   > onglet *Apps* > widget d'avis Judge.me, placé sous la fiche produit.
+   Le bloc **Note** de la fiche renvoie vers ce widget (ancre
+   `#judgeme_product_reviews`, modifiable dans le bloc).
+3. **Page d'accueil**, section **LX – Avis clients** :
+   - soit vous gardez les avis saisis à la main (réels uniquement) ;
+   - soit vous ajoutez un bloc d'application Judge.me (carrousel) dans la section ;
+   - l'option « Utiliser la note et le nombre d'avis Judge.me » remplace la note
+     saisie par la note réelle de la boutique quand Judge.me la fournit.
+4. **Étoiles sur les cartes et fiches** : elles s'affichent dès que les métachamps
+   `reviews.rating` et `reviews.rating_count` sont remplis (voir
+   [METAFIELDS.md § 3](METAFIELDS.md#3-reviewsrating-et-reviewsrating_count)).
+5. **Google** : si l'option « rich snippets » de Judge.me est active, décochez
+   *★ Premium – SEO > Envoyer la note moyenne à Google* pour éviter un doublon.
+
+---
+
+## Produits complémentaires
+
+La section **LX – Compléments** (fiche produit) et la suggestion automatique du
+panier utilisent les recommandations Shopify.
+
+- **Complémentaires** (« souvent achetés avec ») : à définir vous-même dans l'app
+  gratuite **Shopify Search & Discovery** > *Recommandations*. Produit par produit,
+  choisissez jusqu'à 10 compléments.
+- **Similaires** : calculés automatiquement par Shopify (il lui faut quelques
+  jours d'historique de commandes et de navigation).
+
+Par défaut, le thème montre les complémentaires, sinon les similaires. Si aucun
+produit n'est trouvé, la section disparaît.
+
+---
+
+## Métachamps
+
+Voir **[METAFIELDS.md](METAFIELDS.md)** : délai de livraison par produit
+(`custom.delai_livraison`, à créer), badge (`custom.badge`), notes d'avis,
+pastilles de couleur.
+
+---
+
+## Performance
+
+Objectif : score PageSpeed mobile > 85. Le thème fait sa part (scripts LX :
+11 Ko compressés au total, chargés seulement sur les pages qui en ont besoin ;
+images au défilement ; vidéo du hero chargée après l'affichage et jamais sur
+mobile en mode économie de données). Le reste dépend de vous :
+
+- **Applications** : chaque app ajoute ses scripts sur toutes les pages. Gardez
+  uniquement celles qui rapportent ; désinstallez proprement celles que vous
+  n'utilisez plus.
+- **Vidéo du hero** : MP4 de moins de 3 Mo, 10–15 s, sans son, avec une image de
+  couverture. Sur mobile, préférez une image.
+- **Images** : JPG ou WebP, 2048 px maximum, compressées (Shopify génère
+  ensuite toutes les tailles).
+- Mesurez sur [PageSpeed Insights](https://pagespeed.web.dev/) avec l'adresse
+  publique de la boutique, une fois le mot de passe retiré, et sur la page
+  d'accueil **et** une fiche produit.
+
+---
+
+## Points juridiques (France)
+
+Rappels liés aux fonctions du thème. Ce n'est pas un conseil juridique : faites
+valider vos CGV et pratiques par un professionnel.
+
+| Fonction | Règle à respecter |
+| --- | --- |
+| Prix barré, badge « −33 % » | Le prix barré doit être le **prix le plus bas pratiqué dans les 30 jours** précédant la réduction (art. L112-1-1 C. conso, directive Omnibus). Renseignez le *prix avant réduction* Shopify en conséquence |
+| Avis clients | Indiquer si et comment les avis sont contrôlés (art. L111-7-2 C. conso) : c'est le rôle de la mention de transparence de la section avis. Jamais d'avis inventés |
+| Comparatif « Nous vs les autres » | Publicité comparative licite seulement si elle est objective, vérifiable et compare des produits répondant aux mêmes besoins (art. L122-1 C. conso) |
+| Délai de livraison, compte à rebours, stock faible | Doivent refléter la réalité : un faux délai ou une fausse urgence est une pratique commerciale trompeuse (art. L121-2 C. conso). Le stock affiché vient de l'inventaire réel Shopify |
+| Retours | Droit de rétractation de 14 jours minimum (art. L221-18 C. conso) |
+| Pages obligatoires | Mentions légales, CGV, politique de confidentialité, politique de remboursement, informations de livraison (*Paramètres* > *Politiques*) |
+| Cookies | Activez la bannière de consentement Shopify (*Paramètres* > *Confidentialité des clients*) |
+
+---
+
+## Structure du code
+
+Tous les fichiers ajoutés sont préfixés `lx-`. Dans les fichiers Liquid de Dawn,
+chaque modification est signalée par un commentaire `LX :` (les fichiers JSON
+n'acceptent pas de commentaires).
+
+Fichiers Dawn modifiés, à reprendre à la main lors d'une mise à jour de Dawn :
+`layout/theme.liquid`, `sections/header.liquid`, `sections/main-cart-footer.liquid`,
+`snippets/cart-drawer.liquid`, `snippets/meta-tags.liquid`,
+`config/settings_schema.json`, `config/settings_data.json`, `locales/fr.json`,
+`locales/en.default.json`, `sections/header-group.json` et les modèles
+`templates/*.json`.
+
+```text
+assets/
+  lx-base.css               Fondations : conteneurs, titres, boutons, badges, prix, étoiles, fil d'Ariane
+  lx-<section>.css          Une feuille par section (hero, faq, main-product, cart…)
+  lx-<composant>.js         Composants web (custom elements) sans dépendance
+config/settings_schema.json Groupes « ★ Premium – … »
+layout/theme.liquid         Variables de design, CSS/JS globaux, balises robots
+locales/fr.json             Textes de la vitrine (clés « lx.* »), en.default.json pour l'anglais
+sections/lx-*.liquid        Sections du thème
+snippets/
+  lx-global-styles.liquid   Variables CSS calculées depuis les réglages (accent, contrastes, arrondis)
+  lx-image.liquid           Image responsive centralisée
+  lx-product-card.liquid    Carte produit commune
+  lx-schema-*.liquid        Données structurées Google
+  cart-drawer.liquid        (Dawn) + barre de livraison et upsell
+templates/*.json            Modèles avec les sections LX
+```
+
+Le moteur de Dawn est réutilisé tel quel (changement de variante, ajout au
+panier, tiroir, quantités) : les composants LX s'y branchent par ses
+événements et la Section Rendering API, ce qui facilite les mises à jour.
+
+**Conventions** : pas de jQuery ni de bibliothèque ; scripts en `defer` ; une
+feuille de style par section ; textes de la vitrine dans `locales/` ; libellés de
+l'éditeur en français ; `shopify theme check` doit rester à 0 erreur.
+
+---
+
+## Limites connues
+
+- Le thème a été vérifié avec Theme Check (0 erreur), des pages de test
+  (Playwright, audit d'accessibilité axe-core) et un rendu Liquid des données
+  structurées, **mais pas encore sur une vraie boutique avec de vrais produits**.
+  Testez un parcours d'achat complet avant de publier, et passez une fiche
+  produit dans le [test des résultats enrichis de Google](https://search.google.com/test/rich-results).
+- Les métachamps de boutique `judgeme.all_reviews_*` n'ont pas été vérifiés
+  (repli automatique sur les valeurs saisies).
+- Multi-devises : le seuil de livraison offerte est converti avec le taux
+  Shopify et arrondi à l'unité ; pour des seuils exacts par pays, utilisez
+  Shopify Markets.
+- Les libellés de l'éditeur de thème sont en français uniquement.
+
+---
+
+## Crédits et licence
+
+Basé sur [Dawn](https://github.com/Shopify/dawn) © Shopify Inc., sous la licence
+reproduite dans [LICENSE.md](LICENSE.md), qui s'applique aussi à ce thème
+dérivé : usage limité aux thèmes destinés à Shopify.

@@ -44,6 +44,7 @@
               {% render block %}
             {%- when 'subtotal' -%}
               <div class="js-contents" {{ block.shopify_attributes }}>
+                {%- comment -%} LX : barre « livraison offerte » (re-rendue par cart.js avec ce bloc) {%- endcomment -%}
                 {%- render 'lx-free-shipping-bar', context: 'page' -%}
                 <div>
                   {%- if cart.cart_level_discount_applications.size > 0 -%}
