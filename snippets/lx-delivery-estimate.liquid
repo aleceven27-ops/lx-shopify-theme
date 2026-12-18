@@ -61,7 +61,7 @@
   {
     "between": {{ 'lx.delivery.between_html' | t: from: '[from]', to: '[to]' | json }},
     "on": {{ 'lx.delivery.on_html' | t: date: '[date]' | json }},
-    "countdown": {{ 'lx.delivery.countdown' | t: time: '[time]' | json }},
-    "shipsNext": {{ 'lx.delivery.ships_next' | t: date: '[date]' | json }}
+    "countdown": {{ 'lx.delivery.countdown_html' | t: time: '[time]' | json }},
+    "shipsNext": {{ 'lx.delivery.ships_next_html' | t: date: '[date]' | json }}
   }
 </script>

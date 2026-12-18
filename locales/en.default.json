@@ -595,8 +595,8 @@
       "fallback_single": "Estimated delivery in {{ days }} business days",
       "between_html": "Estimated delivery between {{ from }} and {{ to }}",
       "on_html": "Estimated delivery on {{ date }}",
-      "countdown": "Order within {{ time }} to ship today",
-      "ships_next": "Ships {{ date }}"
+      "countdown_html": "Order within {{ time }} to ship today",
+      "ships_next_html": "Ships {{ date }}"
     },
     "tabs": {
       "label": "Product information"

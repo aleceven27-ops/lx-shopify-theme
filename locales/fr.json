@@ -607,8 +607,8 @@
       "fallback_single": "Livraison estimée en {{ days }} jours ouvrés",
       "between_html": "Livraison estimée entre le {{ from }} et le {{ to }}",
       "on_html": "Livraison estimée le {{ date }}",
-      "countdown": "Commandez dans les {{ time }} pour une expédition aujourd'hui",
-      "ships_next": "Expédition dès {{ date }}"
+      "countdown_html": "Commandez dans les {{ time }} pour une expédition aujourd'hui",
+      "ships_next_html": "Expédition dès {{ date }}"
     },
     "tabs": {
       "label": "Informations sur le produit"
