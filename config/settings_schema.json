@@ -1589,15 +1589,15 @@
         "type": "number",
         "id": "lx_free_shipping_threshold",
         "label": "Seuil de livraison offerte (€)",
-        "default": 50,
+        "default": 65,
         "info": "Doit correspondre au tarif « livraison offerte » configuré dans Paramètres > Expédition. 0 = barre désactivée."
       },
       {
         "type": "text",
         "id": "lx_shipping_price",
         "label": "Prix de la livraison standard (€)",
-        "default": "4.90",
-        "info": "Utilisé uniquement pour les données structurées Google (shippingDetails). Format 4.90"
+        "default": "7.99",
+        "info": "Utilisé uniquement pour les données structurées Google (shippingDetails). Format 7.99"
       },
       {
         "type": "text",

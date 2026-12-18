@@ -190,7 +190,9 @@
             "color_scheme": "scheme-1"
           }
         }
-      }
+      },
+      "lx_free_shipping_threshold": 65,
+      "lx_shipping_price": "7.99"
     }
   }
 }

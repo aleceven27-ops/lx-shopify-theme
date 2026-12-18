@@ -40,7 +40,8 @@
           "settings": {
             "rating": 4.8,
             "text": "+2 000 clients satisfaits"
-          }
+          },
+          "disabled": true
         }
       },
       "block_order": [
@@ -77,7 +78,7 @@
           "settings": {
             "icon": "truck",
             "title": "Livraison offerte",
-            "text": "Dès 50 € d'achat",
+            "text": "Dès 65 € d'achat",
             "link": ""
           }
         },
@@ -229,7 +230,7 @@
         "r1": {
           "type": "row",
           "settings": {
-            "feature": "Livraison offerte dès 50 €",
+            "feature": "Livraison offerte dès 65 €",
             "us": "yes",
             "us_text": "",
             "them": "no",
@@ -377,7 +378,8 @@
         "card_color_scheme": "scheme-1",
         "padding_top": 72,
         "padding_bottom": 72
-      }
+      },
+      "disabled": true
     },
     "lx_faq": {
       "type": "lx-faq",

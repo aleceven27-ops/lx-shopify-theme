@@ -7,6 +7,8 @@
   - Desktop : grille 2 à 5 colonnes.
   - Mobile : grille 1–2 colonnes ou carrousel scroll-snap (sans JS).
   - Ajout rapide via le <product-form> de Dawn → ouvre le tiroir panier.
+  - Collection vide ou non choisie : la section est masquée sur la boutique
+    (aucun bloc vide ni faux produit visible) ; aperçus affichés dans l'éditeur.
   ============================================================================
 {%- endcomment -%}
 
@@ -29,6 +31,12 @@
     assign source_url = s.view_all_link
   endif
 
+  # Vrais produits à afficher ? Sinon : aperçus dans l'éditeur, rien sur la boutique.
+  assign has_products = false
+  if products != null and products.size > 0
+    assign has_products = true
+  endif
+
   # Largeur des images selon les colonnes (attribut sizes précis = moins d'octets)
   assign desktop_vw = 100 | divided_by: s.columns_desktop
   if s.columns_mobile == '1'
@@ -44,6 +52,7 @@
   endcapture
 -%}
 
+{%- if has_products or request.design_mode -%}
 <section
   class="lx-section lx-grid-section color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }}"
   {% if s.heading != blank %}
@@ -77,7 +86,7 @@
       class="lx-grid lx-grid--d{{ s.columns_desktop }} lx-grid--m{{ s.columns_mobile }}{% if s.mobile_carousel %} lx-grid--carousel lx-scroller{% endif %}"
       role="list"
     >
-      {%- if products != null -%}
+      {%- if has_products -%}
         {%- for product in products limit: limit -%}
           <li class="lx-grid__item lx-reveal">
             {%- render 'lx-product-card',
@@ -93,7 +102,7 @@
           </li>
         {%- endfor -%}
       {%- else -%}
-        {%- comment -%} Aperçu dans l'éditeur tant qu'aucune collection n'est choisie {%- endcomment -%}
+        {%- comment -%} Aperçu dans l'éditeur tant que la collection est vide ou non choisie {%- endcomment -%}
         {%- for i in (1..limit) -%}
           <li class="lx-grid__item">
             <div class="lx-card">
@@ -123,6 +132,7 @@
 
 {%- if s.show_quick_add -%}
   <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
 {%- endif -%}
 
 {% schema %}

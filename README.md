@@ -116,6 +116,11 @@ shopify theme push --unpublished --store votre-boutique.myshopify.com
 >   dans **Paramètres** > **Expédition et livraison**.
 > - Le délai de retour du thème = vos CGV et votre page Politique de remboursement.
 > - Les textes de réassurance (« Retours gratuits sous 14 jours »…) = la réalité.
+> - La section **Avis clients** et la mention « +2 000 clients satisfaits » du hero
+>   sont **masquées** (contenu de démonstration). Réactivez-les dans l'éditeur
+>   (icône œil) uniquement avec de vrais avis, par exemple via Judge.me.
+>   Afficher de faux avis est interdit (art. L111-7-2 du Code de la consommation).
+> - La section **Best-sellers** reste invisible tant que sa collection est vide.
 
 ---
 
@@ -146,8 +151,8 @@ courant à 100 % ou plus pour la lisibilité sur mobile.
 
 | Réglage | Valeur à l'installation | Conseil |
 | --- | --- | --- |
-| Seuil de livraison offerte | 50 € | Identique au tarif Shopify. 0 = barre masquée |
-| Prix de la livraison standard | 4.90 | Sert uniquement aux données Google |
+| Seuil de livraison offerte | 65 € | Identique au tarif Shopify. 0 = barre masquée |
+| Prix de la livraison standard | 7.99 | Sert uniquement aux données Google |
 | Délai par défaut | 5-9 | Délai réel fournisseur + transport, en jours ouvrés |
 | Heure limite | 14 h | L'heure à laquelle vous (ou votre fournisseur) cessez de traiter les commandes du jour |
 | Jours fériés français | Activé | |
