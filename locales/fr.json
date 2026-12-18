@@ -588,6 +588,43 @@
     "carousel": {
       "previous": "Précédent",
       "next": "Suivant"
+    },
+    "gallery": {
+      "roledescription": "carrousel",
+      "label": "Images du produit {{ title }}",
+      "slide": "diapositive",
+      "slide_label": "{{ index }} sur {{ count }}",
+      "open_zoom": "Agrandir l'image {{ index }}",
+      "play_video": "Lire la vidéo",
+      "previous": "Image précédente",
+      "next": "Image suivante",
+      "show": "Afficher l'image {{ index }}",
+      "lightbox_label": "Images du produit en plein écran",
+      "zoom_hint": "Touchez deux fois pour zoomer"
+    },
+    "delivery": {
+      "fallback": "Livraison estimée en {{ min }} à {{ max }} jours ouvrés",
+      "fallback_single": "Livraison estimée en {{ days }} jours ouvrés",
+      "between_html": "Livraison estimée entre le {{ from }} et le {{ to }}",
+      "on_html": "Livraison estimée le {{ date }}",
+      "countdown": "Commandez dans les {{ time }} pour une expédition aujourd'hui",
+      "ships_next": "Expédition dès {{ date }}"
+    },
+    "tabs": {
+      "label": "Informations sur le produit"
+    },
+    "sticky": {
+      "add": "Ajouter"
+    },
+    "product": {
+      "rating_editor_hint": "Les étoiles s'afficheront ici dès que le produit aura des avis (Judge.me ou métachamps reviews.rating).",
+      "low_stock": {
+        "one": "Plus que {{ count }} en stock, commandez vite",
+        "other": "Plus que {{ count }} en stock, commandez vite"
+      }
+    },
+    "recommendations": {
+      "label": "Produits recommandés"
     }
   }
 }

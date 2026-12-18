@@ -1,0 +1,1119 @@
+/* ==========================================================================
+   LX — Fiche produit (sections/lx-main-product.liquid et ses snippets)
+   Sommaire : 1. Grille  2. Galerie  3. Visionneuse  4. Infos  5. Variantes
+   6. Quantité & achat  7. Livraison & stock  8. Onglets  9. Barre fixe
+   10. Boîtes de dialogue
+   ========================================================================== */
+
+.lx-product {
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+/* ==========================================================================
+   1. Grille
+   ========================================================================== */
+.lx-product__grid {
+  display: grid;
+  gap: var(--lx-space-lg);
+}
+
+/* La galerie colle aux bords de l'écran sur mobile */
+@media screen and (max-width: 749px) {
+  .lx-product .lx-container.lx-product__grid {
+    padding-inline: 0;
+  }
+
+  .lx-product__info {
+    padding-inline: 2rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .lx-product__grid {
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    gap: var(--lx-space-3xl);
+    align-items: start;
+  }
+
+  .lx-product--media-small .lx-product__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lx-product--media-large .lx-product__grid { grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); }
+
+  .lx-product__info--sticky {
+    position: sticky;
+    top: calc(var(--lx-space-xl) + var(--header-height, 0px));
+  }
+}
+
+/* ==========================================================================
+   2. Galerie
+   ========================================================================== */
+.lx-gallery {
+  display: grid;
+  gap: var(--lx-space-sm);
+  min-width: 0;
+}
+
+.lx-gallery__main {
+  position: relative;
+  min-width: 0;
+}
+
+.lx-gallery__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lx-gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.lx-gallery__slide {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-width: 0;
+}
+
+.lx-gallery__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--lx-ratio, 1);
+  max-height: 80vh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(var(--color-foreground), 0.04);
+  cursor: zoom-in;
+}
+
+.lx-gallery__media img,
+.lx-gallery__media video,
+.lx-gallery__media iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .lx-gallery__media {
+    border-radius: var(--lx-radius);
+  }
+}
+
+/* Zoom au survol */
+.lx-gallery__zoomable img {
+  transition: transform var(--lx-duration-slow) var(--lx-ease);
+}
+
+.lx-gallery__zoomable.is-zooming img {
+  transform: scale(2);
+  transition-duration: var(--lx-duration);
+}
+
+.lx-gallery__zoom-hint {
+  position: absolute;
+  right: var(--lx-space-sm);
+  top: var(--lx-space-sm);
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+  pointer-events: none;
+  box-shadow: var(--lx-shadow-sm);
+}
+
+/* Vidéo externe : vignette + bouton lecture */
+.lx-gallery__play {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lx-gallery__play-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 6.4rem;
+  height: 6.4rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+/* Flèches (ordinateur) */
+.lx-gallery__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  box-shadow: var(--lx-shadow-md);
+  cursor: pointer;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition:
+    opacity var(--lx-duration) var(--lx-ease),
+    transform var(--lx-duration) var(--lx-ease);
+}
+
+.lx-gallery__arrow--prev { left: var(--lx-space-sm); }
+.lx-gallery__arrow--next { right: var(--lx-space-sm); }
+
+@media (hover: hover) and (min-width: 750px) {
+  .lx-gallery__arrow {
+    display: grid;
+  }
+
+  .lx-gallery__main:hover .lx-gallery__arrow,
+  .lx-gallery__arrow:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Compteur 1 / 5 (mobile) */
+.lx-gallery__counter {
+  position: absolute;
+  right: var(--lx-space-sm);
+  bottom: var(--lx-space-sm);
+  margin: 0;
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+@media screen and (min-width: 750px) {
+  .lx-gallery__counter {
+    display: none;
+  }
+}
+
+/* Un seul média : pas de navigation */
+.lx-gallery--single .lx-gallery__arrow,
+.lx-gallery--single .lx-gallery__counter {
+  display: none !important;
+}
+
+/* Miniatures */
+.lx-gallery__thumbs {
+  display: flex;
+  gap: var(--lx-space-xs);
+  margin: 0;
+  padding: 0 2rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lx-gallery__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .lx-gallery__thumbs {
+    padding: 0.2rem;
+  }
+}
+
+.lx-gallery__thumb {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 6.4rem;
+  height: 6.4rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  border-radius: var(--lx-radius-sm);
+  background: rgba(var(--color-foreground), 0.04);
+  cursor: pointer;
+  opacity: 0.6;
+  transition:
+    opacity var(--lx-duration) var(--lx-ease),
+    border-color var(--lx-duration) var(--lx-ease);
+}
+
+.lx-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lx-gallery__thumb:hover,
+.lx-gallery__thumb.is-active {
+  opacity: 1;
+}
+
+.lx-gallery__thumb.is-active {
+  border-color: rgb(var(--color-foreground));
+}
+
+.lx-gallery__thumb-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+}
+
+/* Miniatures à gauche (ordinateur) */
+@media screen and (min-width: 990px) {
+  .lx-gallery--thumbs-left {
+    grid-template-columns: 7.2rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .lx-gallery--thumbs-left .lx-gallery__main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lx-gallery--thumbs-left .lx-gallery__thumbs {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .lx-gallery--thumbs-left .lx-gallery__thumb {
+    width: 7.2rem;
+    height: 7.2rem;
+  }
+
+  /* Grille 2 colonnes : toutes les images visibles, sans défilement */
+  .lx-gallery--grid .lx-gallery__track {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lx-space-sm);
+    overflow: visible;
+  }
+
+  .lx-gallery--grid .lx-gallery__slide:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .lx-gallery--grid .lx-gallery__arrow,
+  .lx-gallery--grid .lx-gallery__counter {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   3. Visionneuse plein écran
+   ========================================================================== */
+.lx-lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #111;
+  overflow: hidden;
+}
+
+.lx-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.lx-lightbox-open {
+  overflow: hidden;
+}
+
+.lx-lightbox__close {
+  position: absolute;
+  top: var(--lx-space-sm);
+  right: var(--lx-space-sm);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 4.8rem;
+  height: 4.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: inherit;
+  cursor: pointer;
+}
+
+.lx-lightbox__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  grid-template-rows: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.lx-lightbox__slide {
+  scroll-snap-align: start;
+  min-width: 0;
+  height: 100%;
+}
+
+.lx-lightbox__scroller {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.lx-lightbox__img {
+  /* Unités d'écran : fiables quelle que soit la hauteur calculée des parents */
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Zoomé : image 2,5× plus grande, déplacement par défilement / glisser */
+.lx-lightbox__scroller.is-zoomed {
+  display: block;
+  overflow: auto;
+  cursor: zoom-out;
+}
+
+.lx-lightbox__scroller.is-zoomed .lx-lightbox__img {
+  max-width: none;
+  max-height: none;
+  width: 250%;
+}
+
+.lx-lightbox__hint {
+  position: absolute;
+  bottom: var(--lx-space-md);
+  left: 50%;
+  margin: 0;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 1.2rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   4. Informations
+   ========================================================================== */
+.lx-product__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lx-space-md);
+  min-width: 0;
+}
+
+.lx-product__block {
+  margin: 0;
+}
+
+.lx-product__text--eyebrow {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lx-accent-text);
+}
+
+.lx-product__text--muted {
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+.lx-product__title {
+  margin-top: calc(var(--lx-space-xs) * -1);
+}
+
+.lx-product__rating {
+  align-self: flex-start;
+  margin-top: calc(var(--lx-space-xs) * -1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.lx-product__rating:hover .lx-stars__text {
+  text-decoration: underline;
+}
+
+.lx-product__tax {
+  margin: 0.4rem 0 0;
+  font-size: 1.25rem;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+.lx-product__tax a {
+  color: inherit;
+}
+
+.lx-product__description {
+  font-size: 1.5rem;
+  line-height: 1.65;
+}
+
+.lx-product .hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   5. Variantes
+   ========================================================================== */
+.lx-variants {
+  display: grid;
+  gap: var(--lx-space-md);
+}
+
+.lx-variants__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lx-variants__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: var(--lx-space-xs);
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.lx-variants__name {
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-variants__selected {
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.lx-variants__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lx-space-xs);
+}
+
+.lx-variants__label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color var(--lx-duration) var(--lx-ease),
+    background-color var(--lx-duration) var(--lx-ease),
+    color var(--lx-duration) var(--lx-ease),
+    box-shadow var(--lx-duration) var(--lx-ease);
+}
+
+/* Boutons (tailles…) */
+.lx-variants__label--button {
+  min-width: 4.8rem;
+  min-height: 4.4rem;
+  padding: 0 1.6rem;
+  border: 1px solid rgba(var(--color-foreground), 0.22);
+  border-radius: var(--lx-radius-btn);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: rgb(var(--color-foreground));
+}
+
+.lx-variants__label--button:hover {
+  border-color: rgb(var(--color-foreground));
+}
+
+.lx-variants__input:checked + .lx-variants__label--button {
+  border-color: rgb(var(--color-foreground));
+  background: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+}
+
+/* Pastilles (couleurs) */
+.lx-variants__label--swatch {
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0.4rem;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+
+.lx-variants__swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.lx-variants__label--swatch:hover {
+  border-color: rgba(var(--color-foreground), 0.4);
+}
+
+.lx-variants__input:checked + .lx-variants__label--swatch {
+  border-color: rgb(var(--color-foreground));
+}
+
+/* Focus clavier sur l'option */
+.lx-variants__input:focus-visible + .lx-variants__label {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.2rem;
+}
+
+/* Indisponible : barré en diagonale, toujours sélectionnable (Dawn l'affiche épuisé) */
+.lx-variants__label--unavailable {
+  color: rgba(var(--color-foreground), 0.45);
+}
+
+.lx-variants__label--unavailable::after {
+  content: '';
+  position: absolute;
+  inset: 50% 8% auto;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(-24deg);
+}
+
+.lx-variants__label--swatch.lx-variants__label--unavailable::after {
+  inset: 50% 4% auto;
+  background: rgba(var(--color-foreground), 0.7);
+  transform: rotate(-45deg);
+}
+
+.lx-variants__label--swatch.lx-variants__label--unavailable .lx-variants__swatch {
+  opacity: 0.5;
+}
+
+.lx-variants__guide {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   6. Quantité et boutons d'achat
+   ========================================================================== */
+.lx-product__quantity .quantity__label {
+  margin-bottom: var(--lx-space-xs);
+}
+
+.lx-quantity {
+  display: inline-flex;
+  align-items: center;
+  width: 14rem;
+  min-height: 4.8rem;
+  border: 1px solid rgba(var(--color-foreground), 0.22);
+  border-radius: var(--lx-radius-btn);
+}
+
+/* Neutralise le cadre dessiné par Dawn autour de .quantity */
+.lx-quantity::before,
+.lx-quantity::after {
+  display: none;
+}
+
+.lx-quantity .quantity__button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--color-foreground));
+  cursor: pointer;
+}
+
+.lx-quantity .quantity__button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lx-quantity .quantity__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.lx-quantity .quantity__input::-webkit-outer-spin-button,
+.lx-quantity .quantity__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.lx-product__buy .product-form {
+  margin: 0;
+}
+
+.lx-product__buy .product-form__buttons {
+  display: grid;
+  gap: var(--lx-space-xs);
+  max-width: none;
+}
+
+/* Bouton « Ajouter au panier » : toujours plein, couleur d'accent */
+.lx-product__buy .product-form__submit {
+  --color-button: var(--lx-accent-rgb);
+  --color-button-text: var(--lx-on-accent-rgb);
+  min-height: 5.6rem;
+  margin: 0;
+  border: 0;
+  border-radius: var(--lx-radius-btn);
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--lx-duration) var(--lx-ease),
+    transform var(--lx-duration) var(--lx-ease),
+    box-shadow var(--lx-duration) var(--lx-ease);
+}
+
+.lx-product__buy .product-form__submit::before,
+.lx-product__buy .product-form__submit::after {
+  display: none;
+}
+
+.lx-product__buy .product-form__submit:not([disabled]):hover {
+  background: var(--lx-accent-hover);
+  box-shadow: var(--lx-shadow-md);
+  transform: translateY(-1px);
+}
+
+.lx-product__buy .product-form__submit[disabled] {
+  background: rgba(var(--color-foreground), 0.12);
+  color: rgba(var(--color-foreground), 0.6);
+  cursor: not-allowed;
+}
+
+/* Paiement express « Acheter maintenant » non brandé : style secondaire */
+.lx-product__buy .shopify-payment-button__button--unbranded {
+  --color-button: var(--color-foreground);
+  --color-button-text: var(--color-background);
+  min-height: 5.2rem;
+  border-radius: var(--lx-radius-btn);
+  font-weight: 600;
+}
+
+.lx-product__buy .shopify-payment-button__button {
+  border-radius: var(--lx-radius-btn);
+  overflow: hidden;
+}
+
+.lx-product__buy .shopify-payment-button__more-options {
+  font-size: 1.3rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.lx-product__buy .product-form__error-message-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: var(--lx-space-xs);
+  padding: var(--lx-space-xs) var(--lx-space-sm);
+  border-radius: var(--lx-radius-sm);
+  background: rgba(179, 38, 30, 0.08);
+  color: var(--lx-danger);
+  font-size: 1.4rem;
+}
+
+.lx-product__buy .product-form__error-message-wrapper[hidden] {
+  display: none;
+}
+
+.lx-product__buy .product-form__error-message-wrapper .svg-wrapper svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* Les blocs quantité + achat se suivent de près */
+.lx-product__quantity + .lx-product__buy {
+  margin-top: calc(var(--lx-space-xs) * -1);
+}
+
+/* ==========================================================================
+   7. Livraison, stock, réassurance
+   ========================================================================== */
+.lx-delivery {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lx-space-sm);
+  padding: var(--lx-space-sm) var(--lx-space-md);
+  border-radius: var(--lx-radius);
+  background: var(--lx-accent-soft);
+}
+
+.lx-delivery__icon {
+  color: var(--lx-accent-text);
+}
+
+.lx-delivery__text {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 1.4rem;
+  line-height: 1.45;
+}
+
+.lx-delivery__main strong {
+  font-weight: 700;
+}
+
+.lx-delivery__sub {
+  font-size: 1.3rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.lx-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.lx-stock__dot {
+  position: relative;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lx-stock--in { color: var(--lx-success); }
+.lx-stock--low { color: #9a5b00; }
+.lx-stock--out { color: rgba(var(--color-foreground), 0.65); }
+
+/* Pulsation discrète du point « en stock » */
+.lx-motion .lx-stock--in .lx-stock__dot::after,
+.lx-motion .lx-stock--low .lx-stock__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: lx-pulse 2s var(--lx-ease) infinite;
+}
+
+@keyframes lx-pulse {
+  from { transform: scale(1); opacity: 0.5; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+.lx-mini-trust {
+  display: grid;
+  gap: var(--lx-space-xs);
+  margin: 0;
+  padding: var(--lx-space-md) 0;
+  list-style: none;
+  border-block: 1px solid rgba(var(--color-foreground), 0.1);
+}
+
+.lx-mini-trust__item {
+  display: flex;
+  align-items: center;
+  gap: var(--lx-space-xs);
+  font-size: 1.4rem;
+}
+
+.lx-mini-trust__item .lx-icon {
+  color: var(--lx-accent-text);
+}
+
+/* ==========================================================================
+   8. Onglets
+   ========================================================================== */
+.lx-tabs__list {
+  display: flex;
+  gap: var(--lx-space-lg);
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+  scrollbar-width: none;
+}
+
+.lx-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.lx-tabs__tab {
+  position: relative;
+  flex-shrink: 0;
+  min-height: 4.8rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(var(--color-foreground), 0.65);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--lx-duration) var(--lx-ease);
+}
+
+.lx-tabs__tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--lx-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--lx-duration) var(--lx-ease);
+}
+
+.lx-tabs__tab:hover {
+  color: rgb(var(--color-foreground));
+}
+
+.lx-tabs__tab[aria-selected='true'] {
+  color: rgb(var(--color-foreground));
+}
+
+.lx-tabs__tab[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+
+.lx-tabs__tab:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: -0.2rem;
+  box-shadow: none;
+}
+
+.lx-tabs__panel {
+  padding-top: var(--lx-space-md);
+  font-size: 1.5rem;
+  line-height: 1.65;
+  color: rgba(var(--color-foreground), 0.82);
+}
+
+.lx-tabs__panel:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.4rem;
+  border-radius: var(--lx-radius-sm);
+}
+
+.lx-motion .lx-tabs__panel:not([hidden]) {
+  animation: lx-fade-in var(--lx-duration-slow) var(--lx-ease);
+}
+
+@keyframes lx-fade-in {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ==========================================================================
+   9. Barre d'achat fixe
+   ========================================================================== */
+.lx-sticky-atc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgb(var(--color-background));
+  border-top: 1px solid rgba(var(--color-foreground), 0.1);
+  box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, 0.18);
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform var(--lx-duration-slow) var(--lx-ease),
+    visibility 0s linear var(--lx-duration-slow);
+}
+
+.lx-sticky-atc.is-visible {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--lx-duration-slow) var(--lx-ease),
+    visibility 0s;
+}
+
+.lx-sticky-atc__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--lx-space-sm);
+  padding-block: var(--lx-space-xs);
+}
+
+.lx-sticky-atc__thumb img {
+  display: block;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: var(--lx-radius-sm);
+  object-fit: cover;
+}
+
+.lx-sticky-atc__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.lx-sticky-atc__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lx-sticky-atc .lx-price {
+  gap: 0.2rem 0.6rem;
+}
+
+.lx-sticky-atc .lx-price__current { font-size: 1.4rem; }
+.lx-sticky-atc .lx-price__compare { font-size: 1.2rem; }
+.lx-sticky-atc .lx-badge { padding: 0.1rem 0.6rem; font-size: 1.1rem; }
+.lx-sticky-atc .lx-price__unit { display: none; }
+
+.lx-sticky-atc__btn {
+  flex-shrink: 0;
+  min-height: 4.8rem;
+  padding-inline: 2rem;
+}
+
+/* Ordinateur : masquée sauf réglage « mobile et ordinateur » */
+@media screen and (min-width: 990px) {
+  .lx-sticky-atc:not(.lx-sticky-atc--desktop) {
+    display: none;
+  }
+}
+
+/* Laisse la place à la barre fixe en bas de page sur mobile */
+@media screen and (max-width: 989px) {
+  body:has(.lx-sticky-atc.is-visible) {
+    padding-bottom: calc(7.2rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================================================
+   10. Boîtes de dialogue (guide des tailles…)
+   ========================================================================== */
+.lx-dialog {
+  width: min(64rem, calc(100vw - 3.2rem));
+  max-height: min(80vh, 72rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--lx-radius-lg);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.35);
+}
+
+.lx-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.lx-dialog__header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lx-space-md);
+  padding: var(--lx-space-md) var(--lx-space-lg);
+  background: inherit;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+}
+
+.lx-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(var(--color-foreground), 0.06);
+  color: inherit;
+  cursor: pointer;
+}
+
+.lx-dialog__body {
+  padding: var(--lx-space-lg);
+  font-size: 1.5rem;
+}
+
+.lx-dialog__body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lx-dialog__body th,
+.lx-dialog__body td {
+  padding: 0.8rem;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-sticky-atc,
+  .lx-gallery__zoomable img {
+    transition: none;
+  }
+}

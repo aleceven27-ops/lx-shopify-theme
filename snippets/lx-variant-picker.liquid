@@ -1,0 +1,154 @@
+{%- doc -%}
+  Sélecteur de variantes : pastilles pour les couleurs, boutons pour le reste.
+
+  Compatible avec le moteur de Dawn : le composant <variant-selects> (global.js)
+  écoute les changements, publie l'événement optionValueSelectionChange, et
+  <product-info> recharge la section via la Section Rendering API (prix, stock,
+  bouton, URL…). Les attributs data-option-value-id / data-product-url sont donc
+  indispensables, ainsi que la classe .product-form__input sur chaque fieldset.
+
+  Couleur d'une pastille, par ordre de priorité :
+    1. pastille native Shopify (metafield de catégorie couleur : value.swatch) ;
+    2. correspondance « nom:hex » des Paramètres du thème (★ Premium – Variantes) ;
+    3. sinon, bouton texte.
+
+  @param {product} product - Le produit.
+  @param {object} block - Le bloc « Variantes » (réglages d'affichage).
+  @param {string} product_form_id - Id du formulaire produit.
+  @param {object} [section] - Section courante (implicite), pour l'unicité des ids.
+
+  @example
+  {% render 'lx-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+{%- enddoc -%}
+{%- unless product.has_only_default_variant -%}
+  {%- liquid
+    # Noms d'options traités comme des couleurs (réglage global, insensible à la casse)
+    assign color_names = settings.lx_color_option_names | downcase | split: ','
+    assign color_map_lines = settings.lx_color_map | newline_to_br | split: '<br />'
+    assign selected = product.selected_or_first_available_variant
+  -%}
+
+  <variant-selects
+    id="variant-selects-{{ section.id }}"
+    class="lx-variants"
+    data-section="{{ section.id }}"
+    data-product-handle="{{ product.handle }}"
+    data-product-title="{{ product.title | escape }}"
+    data-product-id="{{ product.id }}"
+    data-currency-code="{{ cart.currency.iso_code }}"
+    data-selected-price-amount="{{ selected.price | default: 0 | money_amount | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_name_down = option.name | downcase | strip
+        assign is_color = false
+        for name in color_names
+          assign clean = name | strip
+          if clean == option_name_down
+            assign is_color = true
+          endif
+        endfor
+        if block.settings.color_style == 'buttons'
+          assign is_color = false
+        endif
+      -%}
+
+      <fieldset class="js product-form__input lx-variants__group{% if is_color %} lx-variants__group--swatch{% else %} lx-variants__group--button{% endif %}">
+        <legend class="lx-variants__legend">
+          <span class="lx-variants__name">{{ option.name | escape }} :</span>
+          <span class="lx-variants__selected" data-selected-value>{{ option.selected_value | escape }}</span>
+        </legend>
+
+        <div class="lx-variants__values">
+          {%- for value in option.values -%}
+            {%- liquid
+              assign input_id = 'LxOpt-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index0
+              assign input_name = option.name | append: '-' | append: option.position | append: '-' | append: section.id
+
+              # Couleur de la pastille
+              assign swatch_style = ''
+              if is_color
+                if value.swatch.image
+                  assign swatch_url = value.swatch.image | image_url: width: 96
+                  assign swatch_style = 'background-image: url(' | append: swatch_url | append: ');'
+                elsif value.swatch.color
+                  assign swatch_style = 'background-color: rgb(' | append: value.swatch.color.rgb | append: ');'
+                else
+                  assign value_down = value.name | downcase | strip
+                  for line in color_map_lines
+                    assign pair = line | split: ':'
+                    assign key = pair.first | downcase | strip
+                    if key == value_down and pair.size > 1
+                      assign hex = pair.last | strip
+                      assign swatch_style = 'background-color: ' | append: hex | append: ';'
+                    endif
+                  endfor
+                endif
+              endif
+            -%}
+
+            <input
+              type="radio"
+              class="lx-variants__input lx-sr-only"
+              id="{{ input_id }}"
+              name="{{ input_name | escape }}"
+              value="{{ value | escape }}"
+              form="{{ product_form_id }}"
+              data-product-url="{{ value.product_url }}"
+              data-option-value-id="{{ value.id }}"
+              data-option-name="{{ option.name | escape }}"
+              {% if value.selected %}
+                checked
+              {% endif %}
+            >
+            <label
+              for="{{ input_id }}"
+              class="lx-variants__label{% if swatch_style != '' %} lx-variants__label--swatch{% else %} lx-variants__label--button{% endif %}{% unless value.available %} lx-variants__label--unavailable{% endunless %}"
+              {% if swatch_style != '' %}
+                title="{{ value | escape }}"
+              {% endif %}
+            >
+              {%- if swatch_style != '' -%}
+                <span class="lx-variants__swatch" style="{{ swatch_style }}" aria-hidden="true"></span>
+                <span class="lx-sr-only">{{ value | escape }}</span>
+              {%- else -%}
+                {{- value | escape -}}
+              {%- endif -%}
+              {%- unless value.available -%}
+                <span class="lx-sr-only">, {{ 'products.product.variant_sold_out_or_unavailable' | t }}</span>
+              {%- endunless -%}
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+
+    {%- endfor -%}
+
+    {%- if block.settings.size_guide_page != blank -%}
+      <button type="button" class="lx-variants__guide lx-link" data-lx-dialog-open="LxSizeGuide-{{ section.id }}">
+        {%- render 'lx-icon', name: 'flag', class: 'lx-icon--sm' -%}
+        {{- block.settings.size_guide_label | default: 'Guide des tailles' | escape -}}
+      </button>
+    {%- endif -%}
+
+    <script type="application/json" data-selected-variant>
+      {{ selected | json }}
+    </script>
+  </variant-selects>
+
+  {%- if block.settings.size_guide_page != blank -%}
+    {%- comment -%} Guide des tailles : boîte de dialogue native, contenu d'une page de l'admin {%- endcomment -%}
+    <dialog class="lx-dialog" id="LxSizeGuide-{{ section.id }}" aria-labelledby="LxSizeGuideTitle-{{ section.id }}">
+      <div class="lx-dialog__header">
+        <h2 class="lx-h4" id="LxSizeGuideTitle-{{ section.id }}">{{ block.settings.size_guide_page.title | escape }}</h2>
+        <button type="button" class="lx-dialog__close" data-lx-dialog-close aria-label="{{ 'accessibility.close' | t }}">
+          {%- render 'lx-icon', name: 'close' -%}
+        </button>
+      </div>
+      <div class="lx-dialog__body lx-rte">
+        {{ block.settings.size_guide_page.content }}
+      </div>
+    </dialog>
+  {%- endif -%}
+{%- endunless -%}

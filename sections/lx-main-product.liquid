@@ -1,0 +1,721 @@
+{%- comment -%}
+  ============================================================================
+  LX — Fiche produit principale
+  ----------------------------------------------------------------------------
+  Construite SUR le moteur de Dawn pour rester robuste et compatible :
+    - <product-info> (product-info.js) : au changement de variante, la section
+      est re-rendue côté serveur (Section Rendering API) puis le prix
+      (#price-…), le stock (#Inventory-…), le bouton (#ProductSubmitButton-…),
+      l'URL et les champs du formulaire sont mis à jour ;
+    - <variant-selects> (global.js) : écoute les pastilles / boutons ;
+    - <product-form> (product-form.js) : ajout au panier AJAX + tiroir.
+  Couche LX par-dessus : galerie, délai de livraison, onglets, barre fixe.
+
+  Blocs réorganisables dans l'éditeur : texte, titre, note, prix, variantes,
+  quantité, boutons d'achat, délai de livraison, stock, réassurance, onglets,
+  description, Liquid personnalisé et blocs d'application (Judge.me…).
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-main-product.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign product_form_id = 'product-form-' | append: section.id
+  assign variant = product.selected_or_first_available_variant
+
+  case s.media_width
+    when 'small'
+      assign media_vw = 50
+    when 'large'
+      assign media_vw = 60
+    else
+      assign media_vw = 55
+  endcase
+  if s.gallery_layout == 'grid'
+    assign half = media_vw | divided_by: 2
+    assign gallery_sizes = '(min-width: 990px) ' | append: half | append: 'vw, 100vw'
+  else
+    assign gallery_sizes = '(min-width: 990px) ' | append: media_vw | append: 'vw, 100vw'
+  endif
+
+  assign has_tabs = false
+  assign has_delivery = false
+  assign has_size_guide = false
+  for block in section.blocks
+    case block.type
+      when 'tabs'
+        assign has_tabs = true
+      when 'delivery'
+        assign has_delivery = true
+      when 'variant_picker'
+        if block.settings.size_guide_page != blank
+          assign has_size_guide = true
+        endif
+    endcase
+  endfor
+-%}
+
+<product-info
+  id="MainProduct-{{ section.id }}"
+  class="lx-section lx-product color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }} lx-product--media-{{ s.media_width }} lx-product--{{ s.gallery_layout }}"
+  data-section="{{ section.id }}"
+  data-product-id="{{ product.id }}"
+  data-update-url="true"
+  data-url="{{ product.url }}"
+>
+  <div class="lx-container lx-product__grid">
+    {%- comment -%} ---------- Galerie ---------- {%- endcomment -%}
+    <div class="lx-product__media">
+      {%- render 'lx-product-gallery',
+        section: section,
+        product: product,
+        layout: s.gallery_layout,
+        zoom: s.zoom,
+        sizes: gallery_sizes
+      -%}
+    </div>
+
+    {%- comment -%} ---------- Informations ---------- {%- endcomment -%}
+    <div class="lx-product__info{% if s.sticky_info %} lx-product__info--sticky{% endif %}">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            <div class="lx-product__block lx-product__block--app">
+              {% render block %}
+            </div>
+
+          {%- when 'text' -%}
+            <p class="lx-product__block lx-product__text lx-product__text--{{ block.settings.style }}" {{ block.shopify_attributes }}>
+              {{- block.settings.text -}}
+            </p>
+
+          {%- when 'title' -%}
+            <h1 class="lx-product__block lx-h2 lx-product__title" {{ block.shopify_attributes }}>
+              {{- product.title | escape -}}
+            </h1>
+
+          {%- when 'rating' -%}
+            {%- assign rating_value = product.metafields.reviews.rating.value -%}
+            {%- if rating_value != blank -%}
+              <a href="{{ block.settings.reviews_anchor }}" class="lx-product__block lx-product__rating" {{ block.shopify_attributes }}>
+                {%- render 'lx-rating-stars', product: product, show_value: true -%}
+              </a>
+            {%- elsif request.design_mode -%}
+              <p class="lx-product__block lx-muted" {{ block.shopify_attributes }}>{{ 'lx.product.rating_editor_hint' | t }}</p>
+            {%- endif -%}
+
+          {%- when 'price' -%}
+            <div class="lx-product__block lx-product__price-wrap" {{ block.shopify_attributes }}>
+              <div id="price-{{ section.id }}" role="status">
+                {%- render 'lx-price',
+                  product: product,
+                  variant: variant,
+                  size: 'lg',
+                  show_badge: block.settings.show_badge,
+                  show_savings: block.settings.show_savings
+                -%}
+              </div>
+              {%- if block.settings.show_tax_note and cart.taxes_included or block.settings.show_tax_note and shop.shipping_policy.body != blank -%}
+                <p class="lx-product__tax">
+                  {%- if cart.duties_included and cart.taxes_included -%}
+                    {{ 'products.product.duties_and_taxes_included' | t }}
+                  {%- elsif cart.taxes_included -%}
+                    {{ 'products.product.taxes_included' | t }}
+                  {%- endif -%}
+                  {%- if shop.shipping_policy.body != blank %}
+                    {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+                  {%- endif -%}
+                </p>
+              {%- endif -%}
+            </div>
+
+          {%- when 'variant_picker' -%}
+            <div class="lx-product__block">
+              {%- render 'lx-variant-picker', section: section, product: product, block: block, product_form_id: product_form_id -%}
+            </div>
+
+          {%- when 'quantity_selector' -%}
+            {%- assign cart_qty = cart | item_count_for_variant: variant.id -%}
+            <div
+              id="Quantity-Form-{{ section.id }}"
+              class="lx-product__block product-form__input product-form__quantity lx-product__quantity"
+              {{ block.shopify_attributes }}
+            >
+              <span class="lx-sr-only" id="quantity-label-{{ section.id }}">
+                {%- if cart_qty > 0 -%}
+                  {{- 'products.product.quantity.in_cart_aria_label' | t: quantity: cart_qty -}}
+                {%- else -%}
+                  {{- 'products.product.quantity.label' | t -}}
+                {%- endif -%}
+              </span>
+              <label class="quantity__label lx-variants__legend" for="Quantity-{{ section.id }}" aria-labelledby="quantity-label-{{ section.id }}">
+                <span aria-hidden="true" class="lx-variants__name">{{ 'products.product.quantity.label' | t }}</span>
+                <span class="quantity__rules-cart lx-muted{% if cart_qty == 0 %} hidden{% endif %}" aria-hidden="true">
+                  {%- render 'loading-spinner' -%}
+                  <span>({{- 'products.product.quantity.in_cart_html' | t: quantity: cart_qty -}})</span>
+                </span>
+              </label>
+              <quantity-input class="quantity lx-quantity" data-url="{{ product.url }}" data-section="{{ section.id }}">
+                <button class="quantity__button" name="minus" type="button">
+                  <span class="lx-sr-only">{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}</span>
+                  {%- render 'lx-icon', name: 'minus', class: 'lx-icon--sm' -%}
+                </button>
+                <input
+                  class="quantity__input"
+                  type="number"
+                  name="quantity"
+                  id="Quantity-{{ section.id }}"
+                  data-cart-quantity="{{ cart_qty }}"
+                  data-min="{{ variant.quantity_rule.min }}"
+                  min="{{ variant.quantity_rule.min }}"
+                  {% if variant.quantity_rule.max != null %}
+                    data-max="{{ variant.quantity_rule.max }}"
+                    max="{{ variant.quantity_rule.max }}"
+                  {% endif %}
+                  step="{{ variant.quantity_rule.increment }}"
+                  value="{{ variant.quantity_rule.min }}"
+                  form="{{ product_form_id }}"
+                  inputmode="numeric"
+                >
+                <button class="quantity__button" name="plus" type="button">
+                  <span class="lx-sr-only">{{ 'products.product.quantity.increase' | t: product: product.title | escape }}</span>
+                  {%- render 'lx-icon', name: 'plus', class: 'lx-icon--sm' -%}
+                </button>
+              </quantity-input>
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <div class="lx-product__block lx-product__buy">
+              {%- render 'buy-buttons',
+                block: block,
+                product: product,
+                product_form_id: product_form_id,
+                section_id: section.id,
+                show_pickup_availability: false
+              -%}
+            </div>
+
+          {%- when 'delivery' -%}
+            <div class="lx-product__block" {{ block.shopify_attributes }}>
+              {%- render 'lx-delivery-estimate', product: product, show_countdown: block.settings.show_countdown -%}
+            </div>
+
+          {%- when 'stock' -%}
+            {%- liquid
+              assign tracked = false
+              if variant.inventory_management == 'shopify' and variant.inventory_policy != 'continue'
+                assign tracked = true
+              endif
+            -%}
+            {%- comment -%}
+              L'id est sur le conteneur : product-info.js remplace son contenu
+              (classes d'état comprises) à chaque changement de variante.
+            {%- endcomment -%}
+            <div id="Inventory-{{ section.id }}" class="lx-product__block" role="status" {{ block.shopify_attributes }}>
+              {%- if variant != null -%}
+                <p class="lx-stock{% if variant.available == false %} lx-stock--out{% elsif tracked and variant.inventory_quantity <= block.settings.low_stock_threshold %} lx-stock--low{% else %} lx-stock--in{% endif %}">
+                  <span class="lx-stock__dot" aria-hidden="true"></span>
+                  {%- if variant.available == false -%}
+                    {{ 'products.product.sold_out' | t }}
+                  {%- elsif tracked and variant.inventory_quantity <= block.settings.low_stock_threshold and variant.inventory_quantity > 0 -%}
+                    {{ 'lx.product.low_stock' | t: count: variant.inventory_quantity }}
+                  {%- else -%}
+                    {{ block.settings.in_stock_text | escape }}
+                  {%- endif -%}
+                </p>
+              {%- endif -%}
+            </div>
+
+          {%- when 'trust' -%}
+            <ul class="lx-product__block lx-mini-trust" role="list" {{ block.shopify_attributes }}>
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign t_key = 'text_' | append: i
+                  assign i_key = 'icon_' | append: i
+                  assign t_text = block.settings[t_key]
+                -%}
+                {%- if t_text != blank -%}
+                  <li class="lx-mini-trust__item">
+                    {%- render 'lx-icon', name: block.settings[i_key], class: 'lx-icon--sm' -%}
+                    <span>{{ t_text | escape }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+
+          {%- when 'tabs' -%}
+            <div class="lx-product__block">
+              {%- render 'lx-product-tabs', section: section, block: block, product: product -%}
+            </div>
+
+          {%- when 'description' -%}
+            {%- if product.description != blank -%}
+              <div class="lx-product__block lx-rte lx-product__description" {{ block.shopify_attributes }}>
+                {{ product.description }}
+              </div>
+            {%- endif -%}
+
+          {%- when 'custom_liquid' -%}
+            <div class="lx-product__block" {{ block.shopify_attributes }}>
+              {{ block.settings.custom_liquid }}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if s.sticky_atc != 'none' and product.available -%}
+    {%- liquid
+      assign sticky_desktop = false
+      if s.sticky_atc == 'all'
+        assign sticky_desktop = true
+      endif
+      render 'lx-sticky-atc', section: section, product: product, desktop: sticky_desktop
+    -%}
+  {%- endif -%}
+
+  {%- comment -%} Scripts : moteur Dawn + composants LX, tous différés {%- endcomment -%}
+  <script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'lx-gallery.js' | asset_url }}" defer="defer"></script>
+  {%- if has_tabs -%}
+    <script src="{{ 'lx-tabs.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- if has_delivery -%}
+    <script src="{{ 'lx-delivery-estimate.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- if s.sticky_atc != 'none' -%}
+    <script src="{{ 'lx-sticky-atc.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+  {%- if has_size_guide -%}
+    <script src="{{ 'lx-product.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+</product-info>
+
+{%- comment -%}
+  Données structurées Product (provisoire : le schema natif de Shopify).
+  Remplacé à l'étape SEO par lx-schema-product (livraison, retours, avis).
+{%- endcomment -%}
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+{% schema %}
+{
+  "name": "LX – Fiche produit",
+  "tag": "section",
+  "class": "lx-main-product-section",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "text",
+      "name": "Texte",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Texte",
+          "info": "Accepte les sources dynamiques (ex. marque, metafield).",
+          "default": "Nouveauté"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "eyebrow",
+          "options": [
+            { "value": "eyebrow", "label": "Sur-titre (majuscules, accent)" },
+            { "value": "body", "label": "Texte courant" },
+            { "value": "muted", "label": "Texte discret" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Titre",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "rating",
+      "name": "Note (étoiles)",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Affiche les étoiles à partir des metafields d'avis (reviews.rating), remplis automatiquement par Judge.me."
+        },
+        {
+          "type": "text",
+          "id": "reviews_anchor",
+          "label": "Lien vers les avis",
+          "info": "Ancre du widget d'avis sur la page.",
+          "default": "#judgeme_product_reviews"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Prix",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_badge",
+          "label": "Badge de réduction (-XX %)",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_savings",
+          "label": "Afficher « Économisez X € »",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_tax_note",
+          "label": "Mention TVA / frais de port",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variantes",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "color_style",
+          "label": "Options de couleur",
+          "info": "Les options concernées se règlent dans Paramètres du thème > ★ Premium – Variantes.",
+          "default": "swatches",
+          "options": [
+            { "value": "swatches", "label": "Pastilles" },
+            { "value": "buttons", "label": "Boutons texte" }
+          ]
+        },
+        {
+          "type": "page",
+          "id": "size_guide_page",
+          "label": "Page du guide des tailles (optionnel)"
+        },
+        {
+          "type": "text",
+          "id": "size_guide_label",
+          "label": "Texte du lien",
+          "default": "Guide des tailles"
+        }
+      ]
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantité",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Boutons d'achat",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "Boutons de paiement express",
+          "info": "Shop Pay, Apple Pay, PayPal… selon les moyens de paiement activés.",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "label": "Formulaire destinataire (cartes cadeaux)",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "delivery",
+      "name": "Délai de livraison",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Délai lu dans le metafield produit custom.delai_livraison (ex. 5-9), sinon le délai par défaut des Paramètres du thème > ★ Premium – Livraison."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_countdown",
+          "label": "Compte à rebours avant l'heure limite",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "stock",
+      "name": "Disponibilité",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "in_stock_text",
+          "label": "Texte « en stock »",
+          "default": "En stock, prêt à être expédié"
+        },
+        {
+          "type": "range",
+          "id": "low_stock_threshold",
+          "label": "Afficher « Plus que X en stock » à partir de",
+          "info": "Uniquement si le stock est suivi par Shopify. Affiche le stock réel.",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "default": 5
+        }
+      ]
+    },
+    {
+      "type": "trust",
+      "name": "Réassurance",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_1",
+          "label": "Icône 1",
+          "default": "truck",
+          "options": [
+            { "value": "truck", "label": "Camion" },
+            { "value": "return", "label": "Retour" },
+            { "value": "lock", "label": "Cadenas" },
+            { "value": "support", "label": "SAV" },
+            { "value": "shield", "label": "Bouclier" },
+            { "value": "gift", "label": "Cadeau" }
+          ]
+        },
+        { "type": "text", "id": "text_1", "label": "Texte 1", "default": "Livraison offerte dès 50 €" },
+        {
+          "type": "select",
+          "id": "icon_2",
+          "label": "Icône 2",
+          "default": "return",
+          "options": [
+            { "value": "truck", "label": "Camion" },
+            { "value": "return", "label": "Retour" },
+            { "value": "lock", "label": "Cadenas" },
+            { "value": "support", "label": "SAV" },
+            { "value": "shield", "label": "Bouclier" },
+            { "value": "gift", "label": "Cadeau" }
+          ]
+        },
+        { "type": "text", "id": "text_2", "label": "Texte 2", "default": "Retours gratuits sous 14 jours" },
+        {
+          "type": "select",
+          "id": "icon_3",
+          "label": "Icône 3",
+          "default": "lock",
+          "options": [
+            { "value": "truck", "label": "Camion" },
+            { "value": "return", "label": "Retour" },
+            { "value": "lock", "label": "Cadenas" },
+            { "value": "support", "label": "SAV" },
+            { "value": "shield", "label": "Bouclier" },
+            { "value": "gift", "label": "Cadeau" }
+          ]
+        },
+        { "type": "text", "id": "text_3", "label": "Texte 3", "default": "Paiement 100 % sécurisé" }
+      ]
+    },
+    {
+      "type": "tabs",
+      "name": "Onglets",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Onglet 1" },
+        { "type": "text", "id": "tab_1_title", "label": "Titre", "default": "Description" },
+        {
+          "type": "select",
+          "id": "tab_1_source",
+          "label": "Contenu",
+          "default": "description",
+          "options": [
+            { "value": "description", "label": "Description du produit" },
+            { "value": "richtext", "label": "Texte ci-dessous" },
+            { "value": "page", "label": "Page" }
+          ]
+        },
+        { "type": "richtext", "id": "tab_1_text", "label": "Texte" },
+        { "type": "page", "id": "tab_1_page", "label": "Page" },
+        { "type": "header", "content": "Onglet 2" },
+        { "type": "text", "id": "tab_2_title", "label": "Titre", "default": "Livraison" },
+        {
+          "type": "select",
+          "id": "tab_2_source",
+          "label": "Contenu",
+          "default": "richtext",
+          "options": [
+            { "value": "description", "label": "Description du produit" },
+            { "value": "richtext", "label": "Texte ci-dessous" },
+            { "value": "page", "label": "Page" }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "tab_2_text",
+          "label": "Texte",
+          "info": "Astuce : reliez ce champ à un metafield (icône « source dynamique ») pour un texte par produit.",
+          "default": "<p>Commande préparée sous 24 à 48 h ouvrées, puis livrée en 5 à 9 jours ouvrés. Livraison offerte dès 50 € d'achat. Un numéro de suivi vous est envoyé par e-mail dès l'expédition.</p>"
+        },
+        { "type": "page", "id": "tab_2_page", "label": "Page" },
+        { "type": "header", "content": "Onglet 3" },
+        { "type": "text", "id": "tab_3_title", "label": "Titre", "default": "Retours" },
+        {
+          "type": "select",
+          "id": "tab_3_source",
+          "label": "Contenu",
+          "default": "richtext",
+          "options": [
+            { "value": "description", "label": "Description du produit" },
+            { "value": "richtext", "label": "Texte ci-dessous" },
+            { "value": "page", "label": "Page" }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "tab_3_text",
+          "label": "Texte",
+          "default": "<p>Vous disposez de 14 jours après réception pour nous retourner un article, sans avoir à vous justifier. Contactez notre service client pour obtenir l'adresse de retour. Le remboursement intervient sous 14 jours après réception du retour.</p>"
+        },
+        { "type": "page", "id": "tab_3_page", "label": "Page" },
+        { "type": "header", "content": "Onglet 4 (optionnel)" },
+        { "type": "text", "id": "tab_4_title", "label": "Titre" },
+        {
+          "type": "select",
+          "id": "tab_4_source",
+          "label": "Contenu",
+          "default": "richtext",
+          "options": [
+            { "value": "description", "label": "Description du produit" },
+            { "value": "richtext", "label": "Texte ci-dessous" },
+            { "value": "page", "label": "Page" }
+          ]
+        },
+        { "type": "richtext", "id": "tab_4_text", "label": "Texte" },
+        { "type": "page", "id": "tab_4_page", "label": "Page" }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Liquid personnalisé",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Code Liquid"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Galerie"
+    },
+    {
+      "type": "select",
+      "id": "gallery_layout",
+      "label": "Disposition – ordinateur",
+      "default": "thumbs-bottom",
+      "options": [
+        { "value": "thumbs-bottom", "label": "Miniatures en dessous" },
+        { "value": "thumbs-left", "label": "Miniatures à gauche" },
+        { "value": "grid", "label": "Grille 2 colonnes" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "media_width",
+      "label": "Largeur de la galerie – ordinateur",
+      "default": "medium",
+      "options": [
+        { "value": "small", "label": "50 %" },
+        { "value": "medium", "label": "55 %" },
+        { "value": "large", "label": "60 %" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "zoom",
+      "label": "Zoom",
+      "default": "hover",
+      "options": [
+        { "value": "hover", "label": "Au survol + plein écran au clic" },
+        { "value": "lightbox", "label": "Plein écran au clic" },
+        { "value": "none", "label": "Aucun" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Informations"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_info",
+      "label": "Garder les informations visibles au défilement (ordinateur)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "sticky_atc",
+      "label": "Barre d'achat fixe en bas d'écran",
+      "default": "mobile",
+      "options": [
+        { "value": "mobile", "label": "Mobile uniquement" },
+        { "value": "all", "label": "Mobile et ordinateur" },
+        { "value": "none", "label": "Désactivée" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Schéma de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ]
+}
+{% endschema %}

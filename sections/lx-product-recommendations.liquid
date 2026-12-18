@@ -1,0 +1,255 @@
+{%- comment -%}
+  ============================================================================
+  LX — Produits complémentaires / recommandés (page produit)
+  ----------------------------------------------------------------------------
+  Utilise l'API Product Recommendations de Shopify :
+  - intent "complementary" : produits « souvent achetés avec », définis dans
+    l'app gratuite Shopify Search & Discovery (Recommandations > Produits
+    complémentaires) ;
+  - intent "related" : produits similaires calculés automatiquement.
+  Le mode « Complémentaires, sinon similaires » bascule automatiquement sur
+  les produits similaires quand aucun complément n'est défini.
+
+  Performance : rien n'est demandé au serveur tant que la section n'approche
+  pas de l'écran (IntersectionObserver dans lx-recommendations.js). La section
+  est ensuite rendue côté serveur (Section Rendering API) et insérée telle
+  quelle : mêmes cartes produit que le reste du thème, zéro gabarit JS.
+  Si aucun produit n'est trouvé, la section disparaît complètement.
+  ============================================================================
+{%- endcomment -%}
+
+{{ 'lx-product-card.css' | asset_url | stylesheet_tag }}
+{{ 'lx-recommendations.css' | asset_url | stylesheet_tag }}
+{%- render 'lx-section-padding', section: section -%}
+
+{%- liquid
+  assign s = section.settings
+  assign limit = s.products_to_show
+
+  if s.intent == 'related'
+    assign first_intent = 'related'
+  else
+    assign first_intent = 'complementary'
+  endif
+
+  assign base_url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: limit
+
+  # Largeur affichée d'une carte : 1 / colonnes sur ordinateur, ~45 % sur mobile
+  assign desktop_vw = 100 | divided_by: s.columns_desktop
+  capture sizes
+    echo '(min-width: 990px) ' | append: desktop_vw | append: 'vw, (min-width: 750px) 33vw, 45vw'
+  endcapture
+-%}
+
+{%- if product != blank -%}
+  <section
+    class="lx-section lx-recos color-{{ s.color_scheme }} gradient lx-pad-{{ section.id }}"
+    {% if s.heading != blank %}
+      aria-labelledby="LxRecosHeading-{{ section.id }}"
+    {% endif %}
+  >
+    <lx-recommendations
+      class="lx-container lx-recos__inner"
+      data-url="{{ base_url }}&intent={{ first_intent }}"
+      {% if s.intent == 'complementary_then_related' %}
+        data-fallback-url="{{ base_url }}&intent=related"
+      {% endif %}
+    >
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        <div class="lx-section-header lx-section-header--row">
+          <div class="lx-section-header__main">
+            {%- if s.eyebrow != blank -%}
+              <p class="lx-eyebrow">{{ s.eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if s.heading != blank -%}
+              <h2 class="lx-h3" id="LxRecosHeading-{{ section.id }}">{{ s.heading }}</h2>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <lx-carousel class="lx-recos__carousel">
+          <ul
+            class="lx-recos__list lx-scroller lx-recos__list--d{{ s.columns_desktop }}"
+            role="list"
+            data-track
+            tabindex="0"
+            {% if s.heading != blank %}
+              aria-labelledby="LxRecosHeading-{{ section.id }}"
+            {% else %}
+              aria-label="{{ 'lx.recommendations.label' | t }}"
+            {% endif %}
+          >
+            {%- for reco in recommendations.products -%}
+              <li class="lx-recos__item">
+                {%- render 'lx-product-card',
+                  product: reco,
+                  section_id: section.id,
+                  sizes: sizes,
+                  ratio: s.image_ratio,
+                  show_secondary_image: s.show_secondary_image,
+                  show_rating: s.show_rating,
+                  show_quick_add: s.show_quick_add,
+                  show_vendor: false
+                -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          <div class="lx-carousel__nav">
+            <button type="button" class="lx-carousel__btn" data-prev aria-label="{{ 'lx.carousel.previous' | t }}">
+              {%- render 'lx-icon', name: 'chevron-left' -%}
+            </button>
+            <button type="button" class="lx-carousel__btn" data-next aria-label="{{ 'lx.carousel.next' | t }}">
+              {%- render 'lx-icon', name: 'chevron-right' -%}
+            </button>
+          </div>
+        </lx-carousel>
+      {%- elsif recommendations.performed -%}
+        {%- comment -%} Réponse vide : le JS repère ce marqueur et retire la section {%- endcomment -%}
+        <div data-lx-empty hidden></div>
+      {%- elsif request.design_mode -%}
+        {%- comment -%}
+          Dans l'éditeur, on affiche un squelette pour visualiser l'emplacement.
+          (Le contenu réel apparaît en aperçu une fois la page chargée.)
+        {%- endcomment -%}
+        <div class="lx-recos__skeleton" aria-hidden="true">
+          {%- for i in (1..4) -%}
+            <div class="lx-recos__skeleton-card lx-media lx-media--{{ s.image_ratio }}"></div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </lx-recommendations>
+  </section>
+
+  <script src="{{ 'lx-carousel.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'lx-recommendations.js' | asset_url }}" defer="defer"></script>
+  {%- if s.show_quick_add -%}
+    <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LX – Compléments",
+  "tag": "div",
+  "class": "lx-recos-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Les produits complémentaires se définissent dans l'app gratuite Shopify Search & Discovery (Recommandations > Produits complémentaires). Les produits similaires sont calculés automatiquement par Shopify."
+    },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "Produits à afficher",
+      "options": [
+        { "value": "complementary_then_related", "label": "Complémentaires, sinon similaires" },
+        { "value": "complementary", "label": "Complémentaires uniquement" },
+        { "value": "related", "label": "Similaires uniquement" }
+      ],
+      "default": "complementary_then_related"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Sur-titre",
+      "default": "Complétez votre commande"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Titre",
+      "default": "Souvent achetés ensemble"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Nombre de produits",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Produits visibles sur ordinateur",
+      "min": 3,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Cartes produit"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Format des images",
+      "options": [
+        { "value": "square", "label": "Carré" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "landscape", "label": "Paysage" }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "Afficher la 2e image au survol",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Afficher la note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Bouton d'ajout rapide",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Mise en page"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Palette de couleurs",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Marge haute",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Marge basse",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "LX – Compléments"
+    }
+  ]
+}
+{% endschema %}

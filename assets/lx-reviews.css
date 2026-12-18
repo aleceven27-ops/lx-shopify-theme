@@ -205,55 +205,6 @@
   white-space: nowrap;
 }
 
-/* --- Navigation du carrousel (partagée) ----------------------------------- */
-lx-carousel {
-  display: block;
-}
-
-.lx-carousel__nav {
-  display: flex;
-  justify-content: center;
-  gap: var(--lx-space-xs);
-  margin-top: var(--lx-space-lg);
-}
-
-.lx-carousel--static .lx-carousel__nav {
-  display: none;
-}
-
-.lx-carousel__btn {
-  display: grid;
-  place-items: center;
-  width: 4.4rem;
-  height: 4.4rem;
-  padding: 0;
-  border: 1px solid rgba(var(--color-foreground), 0.2);
-  border-radius: 50%;
-  background: rgb(var(--color-background));
-  color: rgb(var(--color-foreground));
-  cursor: pointer;
-  transition:
-    background-color var(--lx-duration) var(--lx-ease),
-    color var(--lx-duration) var(--lx-ease),
-    border-color var(--lx-duration) var(--lx-ease);
-}
-
-.lx-carousel__btn:hover:not(:disabled) {
-  background: rgb(var(--color-foreground));
-  border-color: rgb(var(--color-foreground));
-  color: rgb(var(--color-background));
-}
-
-.lx-carousel__btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-/* Sans JS (ou avant son chargement), les flèches sont inutiles */
-lx-carousel:not(:defined) .lx-carousel__nav {
-  visibility: hidden;
-}
-
 /* --- Widgets Judge.me et transparence ------------------------------------- */
 .lx-reviews__app {
   margin-top: var(--lx-space-xl);

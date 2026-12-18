@@ -1,0 +1,204 @@
+{%- doc -%}
+  Galerie produit : piste scroll-snap (swipe natif sur mobile), miniatures,
+  flèches, zoom au survol sur ordinateur et visionneuse plein écran (lightbox)
+  avec zoom au double-tap / clic et zoom par pincement natif.
+  Le comportement est géré par assets/lx-gallery.js (<lx-gallery>).
+
+  La première image est celle de la variante sélectionnée : elle est chargée en
+  priorité (LCP), les suivantes en lazy loading.
+
+  @param {product} product - Le produit.
+  @param {string} layout - 'thumbs-bottom' | 'thumbs-left' | 'grid'.
+  @param {string} zoom - 'hover' | 'lightbox' | 'none'.
+  @param {string} sizes - Attribut sizes des images principales.
+  @param {object} [section] - Section courante (implicite).
+
+  @example
+  {% render 'lx-product-gallery', product: product, layout: 'thumbs-bottom', zoom: 'hover', sizes: '(min-width: 990px) 55vw, 100vw' %}
+{%- enddoc -%}
+{%- liquid
+  assign selected = product.selected_or_first_available_variant
+  assign featured = selected.featured_media | default: product.featured_media
+
+  # Ordre : média de la variante sélectionnée d'abord, puis les autres
+  assign media_list = '' | split: ''
+  if featured
+    assign featured_arr = product.media | where: 'id', featured.id
+    assign media_list = media_list | concat: featured_arr
+  endif
+  for media in product.media
+    if media.id != featured.id
+      assign one = product.media | where: 'id', media.id
+      assign media_list = media_list | concat: one
+    endif
+  endfor
+
+  assign media_count = media_list.size
+  assign gallery_id = 'LxGallery-' | append: section.id
+-%}
+
+<lx-gallery
+  id="{{ gallery_id }}"
+  class="lx-gallery lx-gallery--{{ layout }}{% if media_count < 2 %} lx-gallery--single{% endif %}"
+  data-zoom="{{ zoom }}"
+  data-section="{{ section.id }}"
+  role="region"
+  aria-roledescription="{{ 'lx.gallery.roledescription' | t }}"
+  aria-label="{{ 'lx.gallery.label' | t: title: product.title | escape }}"
+>
+  {%- comment -%} ---------- Piste principale ---------- {%- endcomment -%}
+  <div class="lx-gallery__main">
+    <ul class="lx-gallery__track" data-track role="list">
+      {%- if media_count == 0 -%}
+        <li class="lx-gallery__slide">
+          <div class="lx-gallery__media lx-media">
+            {{ 'product-apparel-1' | placeholder_svg_tag: 'lx-placeholder' }}
+          </div>
+        </li>
+      {%- endif -%}
+
+      {%- for media in media_list -%}
+        {%- assign media_alt = media.alt | default: product.title -%}
+        <li
+          class="lx-gallery__slide{% if forloop.first %} is-active{% endif %}"
+          data-media-id="{{ media.id }}"
+          data-index="{{ forloop.index0 }}"
+          data-type="{{ media.media_type }}"
+          aria-roledescription="{{ 'lx.gallery.slide' | t }}"
+          aria-label="{{ 'lx.gallery.slide_label' | t: index: forloop.index, count: media_count }}"
+        >
+          {%- case media.media_type -%}
+            {%- when 'image' -%}
+              <button
+                type="button"
+                class="lx-gallery__media lx-gallery__zoomable lx-media"
+                style="--lx-ratio: {{ media.aspect_ratio | default: 1 }};"
+                {% if zoom != 'none' %}
+                  data-open-lightbox="{{ forloop.index0 }}"
+                  aria-label="{{ 'lx.gallery.open_zoom' | t: index: forloop.index }}"
+                {% else %}
+                  tabindex="-1"
+                {% endif %}
+              >
+                {%- render 'lx-image',
+                  image: media.preview_image,
+                  sizes: sizes,
+                  eager: forloop.first,
+                  widths: '360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048',
+                  alt: media_alt
+                -%}
+              </button>
+
+            {%- when 'video' -%}
+              <div class="lx-gallery__media lx-media" style="--lx-ratio: {{ media.aspect_ratio | default: 1 }};">
+                {{
+                  media
+                  | video_tag:
+                    controls: true,
+                    preload: 'none',
+                    playsinline: true,
+                    muted: true,
+                    image_size: '1100x'
+                }}
+              </div>
+
+            {%- when 'external_video' -%}
+              <div class="lx-gallery__media lx-gallery__media--external lx-media" style="--lx-ratio: 1.7778;">
+                {%- comment -%} Iframe chargée seulement au clic (pas de JS tiers au chargement) {%- endcomment -%}
+                <template data-external>
+                  {{ media | external_video_url: autoplay: true | external_video_tag: loading: 'lazy' }}
+                </template>
+                <button type="button" class="lx-gallery__play" data-play-external aria-label="{{ 'lx.gallery.play_video' | t }}">
+                  {%- render 'lx-image', image: media.preview_image, sizes: sizes, alt: media_alt -%}
+                  <span class="lx-gallery__play-icon">{% render 'lx-icon', name: 'play' %}</span>
+                </button>
+              </div>
+
+            {%- else -%}
+              {%- comment -%} Modèle 3D : aperçu image (le viewer 3D alourdirait la page) {%- endcomment -%}
+              <div class="lx-gallery__media lx-media" style="--lx-ratio: {{ media.aspect_ratio | default: 1 }};">
+                {%- render 'lx-image', image: media.preview_image, sizes: sizes, alt: media_alt -%}
+              </div>
+          {%- endcase -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    {%- if media_count > 1 -%}
+      <button type="button" class="lx-gallery__arrow lx-gallery__arrow--prev" data-prev aria-label="{{ 'lx.gallery.previous' | t }}">
+        {%- render 'lx-icon', name: 'chevron-left' -%}
+      </button>
+      <button type="button" class="lx-gallery__arrow lx-gallery__arrow--next" data-next aria-label="{{ 'lx.gallery.next' | t }}">
+        {%- render 'lx-icon', name: 'chevron-right' -%}
+      </button>
+      <p class="lx-gallery__counter" aria-live="polite">
+        <span data-current>1</span> / {{ media_count }}
+      </p>
+    {%- endif -%}
+
+    {%- if zoom == 'hover' -%}
+      <span class="lx-gallery__zoom-hint" aria-hidden="true">{% render 'lx-icon', name: 'zoom', class: 'lx-icon--sm' %}</span>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} ---------- Miniatures ---------- {%- endcomment -%}
+  {%- if media_count > 1 and layout != 'grid' -%}
+    <ul class="lx-gallery__thumbs" role="list">
+      {%- for media in media_list -%}
+        <li>
+          <button
+            type="button"
+            class="lx-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+            data-go="{{ forloop.index0 }}"
+            aria-label="{{ 'lx.gallery.show' | t: index: forloop.index }}"
+            {% if forloop.first %}
+              aria-current="true"
+            {% endif %}
+          >
+            {{
+              media.preview_image
+              | image_url: width: 192
+              | image_tag:
+                loading: 'lazy',
+                widths: '96, 144, 192',
+                sizes: '72px',
+                alt: ''
+            }}
+            {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+              <span class="lx-gallery__thumb-badge">{% render 'lx-icon', name: 'play', class: 'lx-icon--sm' %}</span>
+            {%- endif -%}
+          </button>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  {%- comment -%} ---------- Visionneuse plein écran ---------- {%- endcomment -%}
+  {%- if zoom != 'none' and media_count > 0 -%}
+    <dialog class="lx-lightbox" aria-label="{{ 'lx.gallery.lightbox_label' | t }}">
+      <button type="button" class="lx-lightbox__close" data-close-lightbox aria-label="{{ 'accessibility.close' | t }}">
+        {%- render 'lx-icon', name: 'close' -%}
+      </button>
+      <ul class="lx-lightbox__track" data-lightbox-track role="list">
+        {%- for media in media_list -%}
+          {%- if media.media_type == 'image' -%}
+            <li class="lx-lightbox__slide" data-index="{{ forloop.index0 }}">
+              <div class="lx-lightbox__scroller">
+                {%- comment -%} Haute définition chargée seulement à l'ouverture (data-src) {%- endcomment -%}
+                <img
+                  class="lx-lightbox__img"
+                  data-src="{{ media.preview_image | image_url: width: 2400 }}"
+                  width="{{ media.preview_image.width }}"
+                  height="{{ media.preview_image.height }}"
+                  alt="{{ media.alt | default: product.title | escape }}"
+                  decoding="async"
+                >
+              </div>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      <p class="lx-lightbox__hint">{{ 'lx.gallery.zoom_hint' | t }}</p>
+    </dialog>
+  {%- endif -%}
+</lx-gallery>

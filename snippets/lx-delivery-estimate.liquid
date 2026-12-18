@@ -1,0 +1,67 @@
+{%- doc -%}
+  Délai de livraison estimé.
+
+  Source : metafield produit custom.delai_livraison (texte « min-max » en jours
+  ouvrés, ex. « 5-9 »), sinon le délai par défaut des Paramètres du thème.
+
+  Rendu serveur d'un texte de secours (« Livraison en 5 à 9 jours ouvrés »),
+  remplacé par des dates précises par assets/lx-delivery-estimate.js :
+  « Livré entre le jeu. 8 janv. et le mar. 13 janv. », en tenant compte de
+  l'heure limite d'expédition, des week-ends et des jours fériés français.
+  Pas de décalage de mise en page : la ligne existe dès le premier affichage.
+
+  @param {product} product - Le produit.
+  @param {boolean} [show_countdown] - Afficher « Commandez dans 2 h 15 min ». Défaut : true.
+
+  @example
+  {% render 'lx-delivery-estimate', product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign raw = product.metafields.custom.delai_livraison.value | default: settings.lx_delivery_default | default: '5-9'
+  assign parts = raw | remove: ' ' | split: '-'
+  assign min_days = parts.first | plus: 0
+  if parts.size > 1
+    assign max_days = parts.last | plus: 0
+  else
+    assign max_days = min_days
+  endif
+
+  # Garde-fous : valeurs invalides → délai par défaut raisonnable
+  if min_days < 1
+    assign min_days = 5
+  endif
+  if max_days < min_days
+    assign max_days = min_days
+  endif
+-%}
+
+<lx-delivery-estimate
+  class="lx-delivery"
+  data-min="{{ min_days }}"
+  data-max="{{ max_days }}"
+  data-cutoff="{{ settings.lx_cutoff_hour }}"
+  data-holidays="{{ settings.lx_skip_holidays }}"
+  data-countdown="{% if show_countdown == false %}false{% else %}true{% endif %}"
+  data-locale="{{ request.locale.iso_code }}"
+>
+  <span class="lx-delivery__icon">{% render 'lx-icon', name: 'truck' %}</span>
+  <span class="lx-delivery__text">
+    <span class="lx-delivery__main" data-delivery-main>
+      {%- if min_days == max_days -%}
+        {{ 'lx.delivery.fallback_single' | t: days: min_days }}
+      {%- else -%}
+        {{ 'lx.delivery.fallback' | t: min: min_days, max: max_days }}
+      {%- endif -%}
+    </span>
+    <span class="lx-delivery__sub" data-delivery-sub hidden></span>
+  </span>
+</lx-delivery-estimate>
+
+<script type="application/json" id="LxDeliveryStrings">
+  {
+    "between": {{ 'lx.delivery.between_html' | t: from: '[from]', to: '[to]' | json }},
+    "on": {{ 'lx.delivery.on_html' | t: date: '[date]' | json }},
+    "countdown": {{ 'lx.delivery.countdown' | t: time: '[time]' | json }},
+    "shipsNext": {{ 'lx.delivery.ships_next' | t: date: '[date]' | json }}
+  }
+</script>

@@ -576,6 +576,43 @@
     "carousel": {
       "previous": "Previous",
       "next": "Next"
+    },
+    "gallery": {
+      "roledescription": "carousel",
+      "label": "{{ title }} product images",
+      "slide": "slide",
+      "slide_label": "{{ index }} of {{ count }}",
+      "open_zoom": "Enlarge image {{ index }}",
+      "play_video": "Play video",
+      "previous": "Previous image",
+      "next": "Next image",
+      "show": "Show image {{ index }}",
+      "lightbox_label": "Full-screen product images",
+      "zoom_hint": "Double-tap to zoom"
+    },
+    "delivery": {
+      "fallback": "Estimated delivery in {{ min }}–{{ max }} business days",
+      "fallback_single": "Estimated delivery in {{ days }} business days",
+      "between_html": "Estimated delivery between {{ from }} and {{ to }}",
+      "on_html": "Estimated delivery on {{ date }}",
+      "countdown": "Order within {{ time }} to ship today",
+      "ships_next": "Ships {{ date }}"
+    },
+    "tabs": {
+      "label": "Product information"
+    },
+    "sticky": {
+      "add": "Add"
+    },
+    "product": {
+      "rating_editor_hint": "Stars will appear here once the product has reviews (Judge.me or reviews.rating metafields).",
+      "low_stock": {
+        "one": "Only {{ count }} left in stock",
+        "other": "Only {{ count }} left in stock"
+      }
+    },
+    "recommendations": {
+      "label": "Recommended products"
     }
   }
 }

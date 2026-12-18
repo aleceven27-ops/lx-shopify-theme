@@ -1,0 +1,83 @@
+{%- doc -%}
+  Onglets de la fiche produit (Description / Livraison / Retours / …).
+  Composant ARIA « tabs » complet : flèches gauche/droite, Début/Fin,
+  activation au clic ou au clavier (assets/lx-tabs.js).
+
+  Chaque onglet (jusqu'à 4) a une source :
+    - description : description du produit ;
+    - richtext    : texte saisi dans le bloc (peut être relié à un metafield
+                    via les « sources dynamiques » de l'éditeur) ;
+    - page        : contenu d'une page de l'admin (ex. Livraison, Retours).
+
+  @param {object} block - Le bloc « Onglets ».
+  @param {product} product - Le produit.
+  @param {object} [section] - Section courante (implicite).
+
+  @example
+  {% render 'lx-product-tabs', block: block, product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign tabs_id = 'LxTabs-' | append: section.id | append: '-' | append: block.id
+  assign first_rendered = true
+-%}
+
+<lx-tabs class="lx-tabs" {{ block.shopify_attributes }}>
+  <div class="lx-tabs__list" role="tablist" aria-label="{{ 'lx.tabs.label' | t }}">
+    {%- for i in (1..4) -%}
+      {%- liquid
+        assign title_key = 'tab_' | append: i | append: '_title'
+        assign title = block.settings[title_key]
+      -%}
+      {%- if title != blank -%}
+        <button
+          type="button"
+          role="tab"
+          class="lx-tabs__tab"
+          id="{{ tabs_id }}-tab-{{ i }}"
+          aria-controls="{{ tabs_id }}-panel-{{ i }}"
+          aria-selected="{% if first_rendered %}true{% else %}false{% endif %}"
+          {% unless first_rendered %}
+            tabindex="-1"
+          {% endunless %}
+        >
+          {{- title | escape -}}
+        </button>
+        {%- assign first_rendered = false -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  {%- assign first_rendered = true -%}
+  {%- for i in (1..4) -%}
+    {%- liquid
+      assign title_key = 'tab_' | append: i | append: '_title'
+      assign source_key = 'tab_' | append: i | append: '_source'
+      assign text_key = 'tab_' | append: i | append: '_text'
+      assign page_key = 'tab_' | append: i | append: '_page'
+      assign title = block.settings[title_key]
+      assign source = block.settings[source_key]
+    -%}
+    {%- if title != blank -%}
+      <div
+        class="lx-tabs__panel lx-rte"
+        role="tabpanel"
+        id="{{ tabs_id }}-panel-{{ i }}"
+        aria-labelledby="{{ tabs_id }}-tab-{{ i }}"
+        tabindex="0"
+        {% unless first_rendered %}
+          hidden
+        {% endunless %}
+      >
+        {%- case source -%}
+          {%- when 'description' -%}
+            {{ product.description }}
+          {%- when 'page' -%}
+            {{ block.settings[page_key].content }}
+          {%- else -%}
+            {{ block.settings[text_key] }}
+        {%- endcase -%}
+      </div>
+      {%- assign first_rendered = false -%}
+    {%- endif -%}
+  {%- endfor -%}
+</lx-tabs>

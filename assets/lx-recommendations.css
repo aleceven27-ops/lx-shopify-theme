@@ -1,0 +1,79 @@
+/* ==========================================================================
+   LX — Produits complémentaires (sections/lx-product-recommendations.liquid)
+   Carrousel scroll-snap sur tous les écrans, flèches sur ordinateur.
+   ========================================================================== */
+
+lx-recommendations {
+  display: block;
+  /* Réserve un peu de hauteur avant le chargement : limite le décalage (CLS) */
+  min-height: 1px;
+}
+
+.lx-recos__list {
+  --lx-scroller-item: 44%;
+  gap: var(--lx-space-sm);
+  margin-block: 0;
+  list-style: none;
+}
+
+.lx-recos__list:focus-visible {
+  outline: 0.2rem solid var(--lx-accent-text);
+  outline-offset: 0.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .lx-recos__list {
+    --lx-scroller-item: calc((100% - var(--lx-space-md) * 2) / 3);
+    gap: var(--lx-space-md);
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .lx-recos__list {
+    /* La piste reste dans le conteneur sur ordinateur */
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+    gap: var(--lx-space-lg);
+  }
+
+  .lx-recos__list--d3 { --lx-scroller-item: calc((100% - var(--lx-space-lg) * 2) / 3); }
+  .lx-recos__list--d4 { --lx-scroller-item: calc((100% - var(--lx-space-lg) * 3) / 4); }
+  .lx-recos__list--d5 { --lx-scroller-item: calc((100% - var(--lx-space-lg) * 4) / 5); }
+}
+
+/* Les flèches ne servent que sur ordinateur (au doigt, on fait glisser) */
+@media screen and (max-width: 749px) {
+  .lx-recos .lx-carousel__nav {
+    display: none;
+  }
+}
+
+/* Apparition douce du contenu une fois chargé */
+.lx-motion .lx-recos__carousel {
+  animation: lx-recos-in var(--lx-duration-slow) var(--lx-ease);
+}
+
+@keyframes lx-recos-in {
+  from { opacity: 0; transform: translateY(0.8rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Squelette (éditeur de thème uniquement) */
+.lx-recos__skeleton {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lx-space-sm);
+}
+
+@media screen and (min-width: 750px) {
+  .lx-recos__skeleton {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--lx-space-lg);
+  }
+}
+
+.lx-recos__skeleton-card {
+  border-radius: var(--lx-radius);
+  background: rgba(var(--color-foreground), 0.06);
+}
