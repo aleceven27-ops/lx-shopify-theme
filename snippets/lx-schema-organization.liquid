@@ -19,6 +19,8 @@
 
     assign countries_raw = settings.lx_shipping_countries | default: 'FR' | upcase | split: ','
     assign logo = settings.logo
+    # Accolades placées ici : dans une balise de sortie, Shopify couperait la variable à la première accolade fermante.
+    assign search_url_template = request.origin | append: routes.search_url | append: '?q={search_term_string}'
   -%}
   <script type="application/ld+json">
     {
@@ -96,7 +98,7 @@
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }}
+          "urlTemplate": {{ search_url_template | json }}
         },
         "query-input": "required name=search_term_string"
       }
